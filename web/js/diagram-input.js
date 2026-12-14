@@ -36,7 +36,7 @@ Enredo.diagramInput = ((app) => {
   function setupGraph() {
     const graph = $('graph');
     const touches = new Map();
-    let drag = null, pinch = null, suppressClick = false;
+    let drag = null, pinch = null, suppressClick = false, linkPointer = null;
 
     function touchSpan() {
       const [first,second] = touches.values();
@@ -74,7 +74,7 @@ Enredo.diagramInput = ((app) => {
       if ((!touch && touches.size) || (drag?.started && !touches.size)) return;
       if (!touches.size) suppressClick = false;
       const target = event.target;
-      const control = target.closest('.graph-controls,.minimap,.empty-canvas');
+      const control = target.closest('.graph-controls,.minimap,.empty-canvas,.inline-editor,.diagram-context-menu');
       if (touch) {
         if (control && !touches.size) return;
         touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
@@ -89,22 +89,37 @@ Enredo.diagramInput = ((app) => {
         }
       }
       if (control || (!touch && target.closest('[data-edge]'))) return;
-      const button = target.closest('[data-node],[data-map-section]');
-      const section = button?.dataset.mapSection;
+      const port = target.closest('[data-node] .port.out');
+      if (port && !app.session.connectMode && event.button === 0 && !drag &&
+          app.diagramEditing.startLink(port.closest('[data-node]').dataset.node,event.clientX,event.clientY)) {
+        // Dragging from the output port draws a new connection instead of moving the card.
+        linkPointer = event.pointerId;
+        suppressClick = true;
+        graph.setPointerCapture(event.pointerId);
+        event.preventDefault();
+        return;
+      }
+      const button = target.closest('[data-node],[data-map-section],[data-note]');
+      const section = button?.dataset.mapSection, note = button?.dataset.note;
       if (!touch && button && app.session.connectMode && event.button !== 1) return;
       const scene = app.diagram.scene;
       let item;
-      if (button && !app.session.connectMode && event.button !== 1) {
-        item = section ? app.diagram.sectionFor(section,button.dataset.mapId) : scene.byId.get(button.dataset.node);
+      if (button && !app.session.connectMode && event.button !== 1 && !app.diagram.lanesActive()) {
+        item = section ? app.diagram.sectionFor(section,button.dataset.mapId) :
+          note ? scene.notesById.get(note) : scene.byId.get(button.dataset.node);
       }
       const {x,y} = item?.position ?? app.diagram.view;
-      drag = {pointer:event.pointerId,startX:event.clientX,startY:event.clientY,item,button,section,scene,
+      drag = {pointer:event.pointerId,startX:event.clientX,startY:event.clientY,item,button,section,note,scene,
         field:app.session.positionField(),x,y,started:false};
       if (item) button.setPointerCapture(event.pointerId);
       if (event.button === 1) event.preventDefault();
     });
 
     graph.addEventListener('pointermove',event => {
+      if (linkPointer === event.pointerId) {
+        app.diagramEditing.moveLink(event.clientX,event.clientY);
+        return;
+      }
       if (touches.has(event.pointerId)) {
         touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
         if (pinch) {
@@ -131,9 +146,11 @@ Enredo.diagramInput = ((app) => {
         if (!drag.item) graph.setPointerCapture(event.pointerId);
         graph.classList.add('panning');
         if (drag.item) {
+          // Cards are moved in place, so the next render must rebuild them.
+          app.diagram.invalidateCards();
           drag.parts = app.diagram.dragParts(drag.item,drag.button);
           drag.selection = app.session.selection;
-          if (!drag.section) {
+          if (!drag.section && !drag.note) {
             const previousCard = drag.selection && app.diagram.cardFor(drag.selection);
             if (previousCard && previousCard !== drag.button) {
               previousCard.classList.remove('selected');
@@ -168,6 +185,12 @@ Enredo.diagramInput = ((app) => {
     });
 
     function finish(event,cancelled = false) {
+      if (linkPointer === event.pointerId) {
+        touches.delete(event.pointerId);
+        linkPointer = null;
+        app.diagramEditing.endLink(event.clientX,event.clientY,cancelled);
+        return;
+      }
       if (touches.delete(event.pointerId) && pinch) {
         pinch = touches.size >= 2 ? touchSpan() : null;
         if (touches.size === 1) {
@@ -184,16 +207,26 @@ Enredo.diagramInput = ((app) => {
       if (event.target === graph || (drag?.item && event.target === drag.button)) finish(event,true);
     });
     graph.addEventListener('dragstart',event => {
-      if (event.target.closest('[data-node],[data-map-section]')) event.preventDefault();
+      if (event.target.closest('[data-node],[data-map-section],[data-note]')) event.preventDefault();
     });
     graph.addEventListener('click',event => {
       if (suppressClick && event.detail > 0) return;
       const card = event.target.closest('[data-node]');
       const edge = event.target.closest('[data-edge]');
+      const note = event.target.closest('[data-note]');
+      if (note) {
+        if (event.detail === 2 && !app.session.connectMode) app.diagramEditing.editNote(note.dataset.note);
+        return;
+      }
       const section = event.target.closest('[data-map-section]');
       if (section) app.mapGrouping.toggle(section.dataset.mapSection,section.dataset.mapId);
+      else if (card && event.detail === 2 && !app.session.connectMode) app.diagramEditing.editTitle(card.dataset.node);
       else if (card) activateCard(card.dataset.node,event.detail === 0);
-      else if (edge && !app.session.connectMode) app.paths.edgeDialog(edge.dataset.edge);
+      else if (edge && !app.session.connectMode) {
+        if (edge.classList.contains('wire-label')) app.diagramEditing.editEdgeLabel(edge.dataset.edge);
+        else app.paths.edgeDialog(edge.dataset.edge);
+      }
+      else if (event.target === graph && event.detail === 2 && !app.session.connectMode) app.diagramEditing.composeAt(event.clientX,event.clientY);
       else if (event.target === graph && app.session.selection && !app.session.connectMode && !app.workspace.mapImageOnly()) {
         app.session.selection = null;
         app.workspace.render();

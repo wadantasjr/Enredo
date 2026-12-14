@@ -14,6 +14,8 @@ Enredo.preferences = ((app) => {
   const diagramViews = [['timeline','timeline'],['whole-story','wholeStory'],['story-map','storyMap']];
   const wireWidths = [1,1.5,2,3,4,5,6];
   const mapDiagramKey = 'enredo.map-diagram';
+  const cardDetailKey = 'enredo.card-detail';
+  const cardDetails = ['minimal','standard','full'];
 
   const themeKey = 'enredo.theme';
 
@@ -80,6 +82,16 @@ Enredo.preferences = ((app) => {
     } catch {}
     return app.platform.android ? 85 : 100;
   }
+
+  function readCardDetail() {
+    try {
+      const saved = localStorage.getItem(cardDetailKey);
+      if (cardDetails.includes(saved)) return saved;
+    } catch {}
+    return 'standard';
+  }
+
+  let cardDetail = readCardDetail();
 
   function readThumbnailSize() {
     try {
@@ -206,7 +218,10 @@ Enredo.preferences = ((app) => {
   function saveDisplaySettings(data) {
     const nextFontSize = Number(data.get('fontSize'));
     const nextThumbnailSize = data.get('thumbnailSize');
-    if (!fontSizes.includes(nextFontSize) || !thumbnailSizes.includes(nextThumbnailSize)) return;
+    const nextCardDetail = data.get('cardDetail');
+    if (!fontSizes.includes(nextFontSize) || !thumbnailSizes.includes(nextThumbnailSize) || !cardDetails.includes(nextCardDetail)) return;
+    const detailChanged = nextCardDetail !== cardDetail;
+    cardDetail = nextCardDetail;
 
     const thumbnailsChanged = nextThumbnailSize !== thumbnailSize;
     fontSize = nextFontSize;
@@ -217,10 +232,12 @@ Enredo.preferences = ((app) => {
     try {
       localStorage.setItem(fontSizeKey,String(fontSize));
       localStorage.setItem(thumbnailSizeKey,thumbnailSize);
+      localStorage.setItem(cardDetailKey,cardDetail);
       localStorage.setItem(diagramWiresKey,JSON.stringify(wireStyles));
     } catch {}
     applyFontSize();
     if (thumbnailsChanged) app.diagram.refreshThumbnailSize();
+    else if (detailChanged && !app.session.atHome && app.session.hasMapView() && app.store.chapter()) app.workspace.render();
     else if (!app.session.atHome && app.session.hasMapView() && app.store.chapter()) app.diagram.renderWires();
     app.dialogs.closeDialog();
   }
@@ -231,7 +248,9 @@ Enredo.preferences = ((app) => {
       option(size,size === 'hidden' ? t('hideThumbnails') : size + 'x',size === thumbnailSize)).join('');
     const body = '<div class="display-settings-grid">' +
       field(t('fontSize'),'<select name="fontSize">' + fonts + '</select>') +
-      field(t('thumbnailSize'),'<select name="thumbnailSize">' + thumbnails + '</select>') + '</div>' +
+      field(t('thumbnailSize'),'<select name="thumbnailSize">' + thumbnails + '</select>') +
+      field(t('cardDetail'),'<select name="cardDetail">' + cardDetails.map(level =>
+        option(level,t('cardDetail-' + level),level === cardDetail)).join('') + '</select>') + '</div>' +
       diagramViews.map(([view,label]) => wireSettings(view,label)).join('');
     app.dialogs.showDialog({
       title:t('displaySettings'),body,submitKey:'save',onSubmit:saveDisplaySettings,
@@ -260,6 +279,7 @@ Enredo.preferences = ((app) => {
     bindEvents,
     diagramWires: view => wireStyles[view],
     flash,
+    get cardDetail() { return cardDetail; },
     get fontSize() { return fontSize; },
     get language() { return language; },
     get showMapDiagram() { return showMapDiagram; },

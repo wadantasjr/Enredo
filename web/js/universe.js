@@ -131,7 +131,7 @@ Enredo.universe = ((app) => {
   function referenceItem(p, entry, reference, index, removable) {
     const target = targetFor(p,reference.kind,reference.id);
     if (!target) return '';
-    return '<li class="universe-reference-item"><span>' + (reference.relation ? '<small>' + esc(reference.relation) + '</small>' : '') +
+    return '<li class="universe-reference-item"><span>' + (reference.relation ? '<small>' + esc(app.beatData.relationLabel(reference.relation)) + '</small>' : '') +
       '<button type="button" data-world-target-kind="' + esc(reference.kind) + '" data-world-target-id="' + esc(reference.id) + '">' +
       icon(reference.kind === 'node' ? 'timeline' : reference.kind === 'character' ? 'people' : reference.kind === 'universe' ? 'globe' : 'book') +
       '<span>' + esc(target.label) + '</span></button></span>' + (removable ? '<button type="button" class="icon-btn small" data-world-unlink="' + index +
@@ -373,7 +373,7 @@ Enredo.universe = ((app) => {
     return entries.map(entry => {
       const link = (entry.references ?? []).find(reference => reference.kind === kind && reference.id === id);
       return '<button type="button" class="universe-chip" data-universe-entry="' + esc(entry.id) + '">' +
-        icon('globe') + '<span>' + esc(entryName(entry)) + (link?.relation ? '<small>' + esc(link.relation) + '</small>' : '') + '</span></button>';
+        icon('globe') + '<span>' + esc(entryName(entry)) + (link?.relation ? '<small>' + esc(app.beatData.relationLabel(link.relation)) + '</small>' : '') + '</span></button>';
     }).join('');
   }
 

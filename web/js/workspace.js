@@ -196,7 +196,8 @@ Enredo.workspace = ((app) => {
     const universe = app.session.universeOpen;
     const management = app.session.managementOpen;
     const presentation = app.session.presentation;
-    const structure = !presentation && app.session.isStructureView() && !characters && !universe && !management;
+    const reading = app.session.readingOpen && !presentation && !characters && !universe && !management;
+    const structure = !presentation && !reading && app.session.isStructureView() && !characters && !universe && !management;
     const mode = app.session.viewMode;
     const timeline = app.session.hasMapView() && mode === 'timeline';
     const showMap = !!c && app.session.hasMapView();
@@ -217,7 +218,7 @@ Enredo.workspace = ((app) => {
       '<button data-delete-project="' + esc(p.id) + '">' + icon('trash') + ' ' + tx('deleteProject') + '</button>';
     $('chapterLabel').textContent = presentation ? t(presentation.type === 'project' ? 'projectOverview' :
       presentation.type === 'ungrouped' ? 'ungrouped' : 'group') :
-      management ? t('project') : universe ? t('universe') : characters ? t('characters') : structure ? t('structure') :
+      management ? t('project') : universe ? t('universe') : characters ? t('characters') : structure ? t('structure') : reading ? t('reading') :
       showStoryMap ? t('storyMap') : mode === 'whole-story' ? t('wholeStory') :
       c ? t('chapterNumber',{number:number(chapterIndex)}) : t('project');
     const shownGroup = presentation?.type === 'group' ? p.chapterGroups?.find(group => group.id === presentation.id) : null;
@@ -230,7 +231,11 @@ Enredo.workspace = ((app) => {
     $('addNode').hidden = !showMap || imageOnly;
     $('connect').hidden = imageOnly;
     $('layout').hidden = imageOnly;
-    $('mapGrouping').hidden = !(showMap && app.session.isStoryOverview()) || imageOnly;
+    const lanes = showMap && mode === 'whole-story' && !imageOnly;
+    $('storyLanes').hidden = !lanes;
+    $('storyLanes').setAttribute('aria-pressed',lanes && app.session.storyLanes);
+    $('storyLanes').classList.toggle('primary',lanes && app.session.storyLanes);
+    $('mapGrouping').hidden = !(showMap && app.session.isStoryOverview()) || imageOnly || app.diagram.lanesActive();
     $('mapBackgroundButton').hidden = !showStoryMap;
     const diagramToggle = $('toggleMapDiagram');
     diagramToggle.hidden = !showStoryMap || !p.mapBackgroundId;
@@ -243,24 +248,27 @@ Enredo.workspace = ((app) => {
     $('graph').hidden = !showMap;
     $('legend').hidden = !showMap || imageOnly;
     $('structureView').hidden = !structure;
+    $('readingView').hidden = !reading;
     $('charactersView').hidden = !characters;
     $('universeView').hidden = !universe;
     $('projectManagementView').hidden = !management;
     $('chapterPresentation').hidden = !presentation;
     $('graphActions').hidden = !!presentation;
+    $('backToDiagram').hidden = !c || app.session.hasMapView();
     $('editorFooter').hidden = !showMap;
     $('editorWorkspace').classList.toggle('structure-mode',structure);
+    $('editorWorkspace').classList.toggle('reading-mode',reading);
     $('editorWorkspace').classList.toggle('characters-mode',characters);
     $('editorWorkspace').classList.toggle('universe-mode',universe);
     $('editorWorkspace').classList.toggle('management-mode',management);
     $('editorWorkspace').classList.toggle('presentation-mode',!!presentation);
     $('editorWorkspace').classList.toggle('no-map',!c);
     $('editorWorkspace').setAttribute('aria-label',t(presentation ? (presentation.type === 'project' ? 'projectOverview' : 'group') :
-      management ? 'projectManagement' : universe ? 'universe' : characters ? 'characters' : structure ? 'structure' :
+      management ? 'projectManagement' : universe ? 'universe' : characters ? 'characters' : structure ? 'structure' : reading ? 'reading' :
       showStoryMap ? 'storyMap' : mode === 'whole-story' ? 'wholeStory' : 'timeline'));
     $('overviewTab').disabled = !c;
     $('storyMapTab').disabled = !c;
-    for (const [id,active] of [['storySummaryTab',presentation?.type === 'project'],['currentTab',timeline],['overviewTab',showMap && mode === 'whole-story'],['storyMapTab',showStoryMap],
+    for (const [id,active] of [['storySummaryTab',presentation?.type === 'project'],['readingTab',reading],['currentTab',timeline],['overviewTab',showMap && mode === 'whole-story'],['storyMapTab',showStoryMap],
       ['structureTab',structure],['charactersTab',characters],['universeTab',universe],['projectManagementTab',management]]) {
       $(id).classList.toggle('active',active);
       $(id).setAttribute('aria-pressed',active);
@@ -343,6 +351,8 @@ Enredo.workspace = ((app) => {
 
   function render(fit = false) {
     if (fit) app.session.mapNeedsFit = true;
+    app.storyIndex.invalidate();
+    app.diagramEditing.sync();
     if (!app.store.project()) app.session.atHome = true;
     if (app.session.diagramFullscreen && (app.session.atHome || !app.session.hasMapView() || !app.store.chapter())) setDiagramFullscreen(false);
     $('goHome').classList.toggle('active',app.session.atHome);
@@ -353,6 +363,7 @@ Enredo.workspace = ((app) => {
     $('projectCrumb').hidden = app.session.atHome;
     $('exportProject').hidden = app.session.atHome;
     $('exportPdf').hidden = app.session.atHome;
+    $('quickSearchButton').hidden = app.session.atHome;
     app.store.renderHistory();
     if (app.session.atHome) {
       renderWorkspaceControls();
@@ -367,6 +378,9 @@ Enredo.workspace = ((app) => {
     if (!app.session.presentation && !currentChapter && app.session.isStoryOverview()) app.session.viewMode = 'timeline';
     if (app.session.selection && (!currentNode || (app.session.viewMode === 'timeline' && currentNode.chapter !== currentChapter?.id))) app.session.selection = null;
     const backgroundSize = renderHeader();
+    app.castPanel.render();
+    app.stageStrip.render();
+    app.storyLens.renderBar();
     if (app.session.managementOpen) {
       app.projectManagement.render();
       return;
@@ -383,6 +397,10 @@ Enredo.workspace = ((app) => {
       app.chapterGroups.renderPresentation();
       return;
     }
+    if (app.session.readingOpen) {
+      app.storyReading.render();
+      return;
+    }
     if (app.session.isStructureView()) {
       app.structure.renderStructure();
       return;
@@ -397,7 +415,7 @@ Enredo.workspace = ((app) => {
     app.diagram.renderMode();
     $('emptyCanvas').hidden = imageOnly || nodes.length > 0 || sections.length > 0;
     $('connect').disabled = nodes.length < 2;
-    $('layout').disabled = (app.session.isStoryOverview() ? app.store.project().nodes.length : nodes.length) < 2;
+    $('layout').disabled = app.diagram.lanesActive() || (app.session.isStoryOverview() ? app.store.project().nodes.length : nodes.length) < 2;
     if (app.session.mapNeedsFit) {
       app.diagram.fitMap();
       app.session.mapNeedsFit = false;
@@ -408,13 +426,15 @@ Enredo.workspace = ((app) => {
   }
 
   function switchView(next,{revealSelection = false} = {}) {
-    if (app.session.atHome || (!app.session.charactersOpen && !app.session.universeOpen && !app.session.managementOpen && !app.session.presentation && app.session.viewMode === next) ||
+    if (app.session.atHome || (!app.session.charactersOpen && !app.session.universeOpen && !app.session.managementOpen && !app.session.presentation &&
+        !app.session.readingOpen && app.session.viewMode === next) ||
         (app.session.isStoryOverview(next) && !app.store.chapter())) return;
     const previousMapMode = app.session.isStructureView() ? app.session.lastMapMode : app.session.viewMode;
     app.session.charactersOpen = false;
     app.session.universeOpen = false;
     app.session.managementOpen = false;
     app.session.presentation = null;
+    app.session.readingOpen = false;
     app.characters.clearOrigin();
     app.session.viewMode = next;
     app.session.lastMapMode = previousMapMode;
@@ -428,6 +448,14 @@ Enredo.workspace = ((app) => {
     render(next !== 'structure' && next !== previousMapMode);
   }
 
+  // Leave any full view and return to the diagram scale used last.
+  function backToDiagram() {
+    const target = app.session.isStructureView() ? app.session.lastMapMode : app.session.viewMode;
+    if (app.session.charactersOpen) app.characters.clearOrigin();
+    switchView(target || 'timeline');
+    focusDiagramTab({preventScroll:true});
+  }
+
   function inspect(id,recenter = false) {
     const n = app.store.nodeById(id);
     if (!n) return;
@@ -438,13 +466,28 @@ Enredo.workspace = ((app) => {
     app.session.charactersOpen = false;
     app.session.universeOpen = false;
     app.session.managementOpen = false;
+    const leftReading = app.session.readingOpen;
+    app.session.readingOpen = false;
     const changedChapter = app.session.viewMode === 'timeline' && n.chapter !== app.store.chapter()?.id;
     if (changedChapter) app.store.state.chapter = n.chapter;
     const expanded = app.mapGrouping.expandChapter(app.store.project(),n.chapter);
     app.session.selection = id;
     app.store.save();
-    render(changedChapter || expanded);
+    render(changedChapter || expanded || (leftReading && app.session.mapNeedsFit));
     if (recenter) app.diagram.reveal(id);
+  }
+
+  // Open a beat from search or the reading view and center it in the diagram.
+  function showBeat(id) {
+    if (!app.store.nodeById(id)) return;
+    if (app.session.isStructureView() && !app.session.charactersOpen && !app.session.managementOpen) {
+      app.session.viewMode = app.session.lastMapMode || 'timeline';
+    }
+    app.session.presentation = null;
+    app.characters.clearOrigin();
+    inspect(id);
+    app.diagram.reveal(id,true);
+    app.diagram.cardFor(id)?.focus({preventScroll:true});
   }
 
   function closeMenus() {
@@ -461,7 +504,9 @@ Enredo.workspace = ((app) => {
       if (app.session.charactersOpen) app.characters.goBack();
       else if (app.session.universeOpen) closeUniverse();
       else if (app.session.managementOpen) closeProjectManagement();
+      else if (app.session.readingOpen) backToDiagram();
       else if (app.session.connectMode) app.diagramInput.toggleConnect();
+      else if (app.session.hasMapView() && app.storyLens.clear()) return;
       else if (app.session.diagramFullscreen) setDiagramFullscreen(false);
       return;
     }
@@ -479,6 +524,7 @@ Enredo.workspace = ((app) => {
     if (event.ctrlKey || event.metaKey || event.altKey || app.session.atHome || !app.session.hasMapView() || !app.store.chapter()) return;
     if (key === 'f') app.diagram.fitMap();
     if (mapImageOnly()) return;
+    if (app.diagramEditing.handleKey(event)) return;
     if (key === 'n') app.storyBeats.addNodeDialog();
     if (key === 'c') app.diagramInput.toggleConnect();
     if (key === 'delete' && app.session.selection) app.storyBeats.removeSelected();
@@ -505,7 +551,18 @@ Enredo.workspace = ((app) => {
       charactersTab:openCharacters,
       universeTab:openUniverse,
       projectManagementTab:openProjectManagement,
-      clearSelection:() => { app.session.selection = null; app.diagram.stopConnect(); render(); }
+      backToDiagram,
+      storyLanes:() => {
+        app.session.storyLanes = !app.session.storyLanes;
+        app.diagram.stopConnect();
+        render(true);
+      },
+      clearSelection:() => {
+        app.session.selection = null;
+        app.session.focusEntity = null;
+        app.diagram.stopConnect();
+        render();
+      }
     });
     document.addEventListener('click',event => {
       const button = event.target.closest('[data-menu]');
@@ -526,6 +583,7 @@ Enredo.workspace = ((app) => {
     chapterButton,
     closeMenus,
     closeProjectManagement,
+    backToDiagram,
     countText,
     enterProject,
     focusDiagramTab,
@@ -539,6 +597,7 @@ Enredo.workspace = ((app) => {
     renderWorkspaceControls,
     resetEditor,
     setDiagramFullscreen,
+    showBeat,
     switchView
   };
 })(Enredo);

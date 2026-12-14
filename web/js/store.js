@@ -95,6 +95,7 @@ Enredo.store = ((app) => {
     const before = app.characterData.captureHistory(state);
     callback();
     app.universeData.pruneState(state);
+    app.beatData.pruneState(state);
     const after = app.characterData.captureHistory(state);
     if (!save(JSON.stringify(state),!saveError) && saveError) {
       state = app.characterData.restoreHistory(before);
