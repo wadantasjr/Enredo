@@ -395,9 +395,9 @@ Enredo.universe = ((app) => {
   }
 
   function chapterLauncher(chapter) {
-    const count = referencedEntries(project(),'chapter',chapter.id).length;
-    return '<button type="button" class="btn" data-world-usage-kind="chapter" data-world-usage-id="' + esc(chapter.id) + '">' +
-      icon('globe') + ' ' + tx('universeElementsCount',{count}) + '</button>';
+    const count = referencedEntries(project(),'chapter',chapter.id).length, label = tx('universeElementsCount',{count});
+    return '<button type="button" class="btn" data-world-usage-kind="chapter" data-world-usage-id="' + esc(chapter.id) + '" title="' + label + '">' +
+      icon('globe') + ' ' + label + '</button>';
   }
 
   function usagePanel(kind, id) {

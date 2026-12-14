@@ -295,6 +295,8 @@ Enredo.messages = {
   showNavigation: ['Show project navigation','Mostrar navegação do projeto'],
   hideNavigation: ['Hide project navigation','Recolher navegação do projeto'],
   clearSelection: ['Clear selection','Limpar seleção'],
+  openNavigation: ['Open navigation','Abrir navegação'],
+  closePanel: ['Close panel','Fechar painel'],
   graphHint: ['Double-click the background to add a beat. Drag a card\'s right dot to connect it. Scroll the mouse wheel to zoom, and drag the background (or Shift + scroll) to pan.','Clique duas vezes no fundo para criar uma situação. Arraste o ponto à direita de um cartão para conectá-lo. Use a rolagem do mouse para mudar o zoom e arraste o fundo (ou Shift + rolagem) para navegar.'],
   diagramScale: ['Diagram','Diagrama'],
   scaleChapter: ['Chapter','Capítulo'],

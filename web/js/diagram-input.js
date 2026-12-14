@@ -109,7 +109,7 @@ Enredo.diagramInput = ((app) => {
       if ((!touch && touches.size) || (drag?.started && !touches.size)) return;
       if (!touches.size) suppressClick = false;
       const target = event.target;
-      const control = target.closest('.graph-controls,.minimap,.empty-canvas,.inline-editor,.diagram-context-menu,.note-editor-actions,.place-note');
+      const control = target.closest('.graph-controls,.minimap,.empty-canvas,.inline-editor,.diagram-context-menu,.note-editor-actions,.place-note,.details-peek');
       if (touch) {
         if (control && !touches.size) return;
         touches.set(event.pointerId,{x:event.clientX,y:event.clientY});

@@ -1,0 +1,115 @@
+/* Phones and small tablets. workspace.js sets html.compact-layout below 941 px, or on short touch screens. */
+
+/* Side panels become drawers over the page, so opening one never shrinks the diagram. */
+.compact-layout .app{display:block}
+.compact-layout .navigation-resizer{display:none}
+.compact-layout .sidebar{position:fixed;inset:0 auto 0 0;z-index:50;width:min(320px,86vw);overflow:auto;overscroll-behavior:contain;border-right:1px solid var(--line);box-shadow:0 0 28px #0000003d;animation:drawer-left .18s ease-out}
+.compact-layout .sidebar .brand{height:60px;padding:0 8px 0 16px}
+.compact-layout .inspector{position:fixed;inset:0 0 0 auto;z-index:50;width:min(380px,92vw);border:0;border-left:1px solid var(--line);box-shadow:0 0 28px #0000003d;contain:none;animation:drawer-right .18s ease-out}
+.compact-layout .inspector-header{min-height:56px;padding:0 6px 0 16px}
+.compact-layout .inspector-body{overscroll-behavior:contain}
+.compact-layout #clearSelection{display:none}
+.drawer-close{flex:none;margin-left:auto}
+.compact-layout .drawer-close{width:44px;height:44px}
+.drawer-backdrop{position:fixed;inset:0;z-index:49;background:#120e1c73;animation:drawer-fade .18s ease-out}
+.compact-layout.drawer-open,.compact-layout.drawer-open body{overflow:hidden}
+@keyframes drawer-left{from{transform:translateX(-100%)}}
+@keyframes drawer-right{from{transform:translateX(100%)}}
+@keyframes drawer-fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.compact-layout .sidebar,.compact-layout .inspector,.drawer-backdrop{animation:none}}
+
+/* Full screen keeps the diagram alone; the drawers still open over it. */
+.compact-layout.diagram-fullscreen .app{display:flex;flex-direction:column}
+.compact-layout.diagram-fullscreen .workspace{flex:1;min-height:0}
+.compact-layout.diagram-fullscreen .sidebar{max-height:none}
+
+/* A selected beat offers its details without covering the map. */
+.details-peek{position:absolute;right:8px;bottom:8px;z-index:6;display:flex;align-items:center;gap:6px;max-width:min(240px,calc(100% - 190px));min-height:40px;padding:0 12px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);font-size:.8125rem}
+.details-peek .clip{min-width:0}
+.compact-layout .minimap{display:none}
+.android .details-peek{min-height:44px}
+
+/* Top bar: menu button and breadcrumb, then the actions as icons. */
+.drawer-launch{flex:none;width:44px;height:44px;margin-left:-8px}
+.compact-layout .topbar{min-height:56px;padding-block:4px}
+@media(max-width:600px){
+  .compact-layout .crumb{flex:1 1 calc(100% - 56px)}
+  .compact-layout .top-actions{gap:4px}
+  .compact-layout .top-actions .btn,.compact-layout .language-picker select{min-height:40px}
+  .compact-layout .language-picker select{width:44px;padding:0 0 0 44px;color:transparent;background-image:none}
+  .compact-layout .language-picker option{color:var(--ink)}
+  .compact-layout [data-menu="fileMenu"]{min-width:44px;padding-inline:8px}
+  .compact-layout [data-menu="fileMenu"]>span[data-i18n]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .compact-layout [data-menu="fileMenu"]>span[data-icon="chevron"]{display:none}
+  .compact-layout .search-launch{min-width:44px;justify-content:center}
+}
+
+/* Diagram bar: one row of views that scrolls sideways, then one row of tools. */
+.compact-layout .graph-bar{gap:0;padding:0 6px;min-height:0}
+.compact-layout .workspace-navigation{flex:1 1 100%;flex-wrap:nowrap;align-items:center;gap:6px;padding:4px 0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.compact-layout .workspace-navigation::-webkit-scrollbar,.compact-layout .workspace-tools::-webkit-scrollbar{display:none}
+.compact-layout .workspace-nav-label{display:none}
+.compact-layout .workspace-nav-group{flex:none;flex-direction:row;align-items:center}
+.compact-layout .workspace-nav-group+.workspace-nav-group{padding-left:6px}
+.compact-layout .segmented{margin:0}
+.compact-layout .segmented .tab{min-height:38px;padding:0 9px}
+.compact-layout .workspace-nav-tabs{flex-wrap:nowrap;column-gap:2px}
+.compact-layout .full-views .tab{min-height:40px;padding:0 8px}
+.compact-layout .back-to-diagram{position:sticky;left:0;z-index:1;order:-1;flex:none;min-height:40px;margin:0;box-shadow:6px 0 8px var(--surface)}
+.compact-layout .workspace-tools{flex:1 1 100%;flex-wrap:nowrap;justify-content:flex-start;gap:2px;margin:0;padding:3px 0;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.compact-layout .workspace-tools>*{flex:none}
+.compact-layout .workspace-tools .icon-btn{width:40px;height:40px}
+.compact-layout .workspace-tools .split{display:none}
+.compact-layout .workspace-tools .btn{min-height:40px;padding-inline:9px}
+.compact-layout .workspace-tools .btn>span[data-i18n]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.compact-layout .workspace-actions{display:flex;gap:2px;margin-left:auto}
+.android.compact-layout .workspace-tools .icon-btn{width:44px;height:44px}
+.android.compact-layout .workspace-tools .btn,.android.compact-layout .full-views .tab,.android.compact-layout .back-to-diagram{min-height:44px}
+.android.compact-layout .segmented .tab{min-height:40px}
+
+/* Chapter heading on phones: one line of title, actions as icons. */
+@media(max-width:600px),(max-height:520px){
+  .compact-layout #editorView>.heading{align-items:center;gap:8px;margin-bottom:8px}
+  .compact-layout #editorView>.heading>div:first-child{flex:1;min-width:0}
+  .compact-layout #editorView>.heading .eyebrow{font-size:.6875rem}
+  .compact-layout #editorView>.heading h1{margin:1px 0 2px;font-size:1.375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .compact-layout #editorView>.heading p{margin:0}
+  .compact-layout #editorView>.heading .heading-actions{flex-direction:row;align-items:center;gap:4px}
+  .compact-layout #chapterGallery .btn,.compact-layout #chapterUniverseLinks .btn{width:40px;min-height:40px;padding:0;justify-content:center;gap:0;font-size:0}
+  .compact-layout #chapterGallery .btn svg,.compact-layout #chapterUniverseLinks .btn svg{width:18px;height:18px}
+  .compact-layout #addNode{width:44px;min-height:44px;padding:0;justify-content:center}
+  .compact-layout #addNode>span[data-i18n]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .compact-layout #addNode svg{width:20px;height:20px}
+}
+
+/* The diagram fills the first screen and leaves room above it to scroll the page with a finger. */
+.compact-layout:not(.diagram-fullscreen) .graph{flex:none;height:max(240px,calc(100dvh - 300px));min-height:0}
+.compact-layout .workspace{min-height:0}
+
+/* Quick search sits at the top so the on-screen keyboard leaves its results in view. */
+@media(max-width:600px),(max-height:520px){
+  .compact-layout dialog.quick-search{width:calc(100vw - 16px);max-width:none;margin:8px auto auto;max-height:calc(100dvh - 16px)}
+  .compact-layout .quick-search-field{padding:8px 12px;min-height:52px}
+  .compact-layout .quick-search-results{max-height:calc(100dvh - 84px);overscroll-behavior:contain}
+  .compact-layout .quick-search-results li[role="option"]{min-height:48px;padding:6px 10px}
+  .compact-layout .quick-search-field kbd{display:none}
+}
+
+/* Reading scrolls inside its own frame, so Back to diagram stays in reach above it. */
+.compact-layout:not(.diagram-fullscreen) .reading-mode .reading-view{flex:none;height:max(320px,calc(100dvh - 240px));overscroll-behavior:contain}
+.compact-layout .reading-exit{flex-wrap:wrap;column-gap:6px;row-gap:0;min-height:40px;padding-block:4px;border-radius:16px;text-align:left}
+.compact-layout .reading-exit>.clip{flex:none;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.compact-layout .reading-exit>small.clip{flex:1 1 auto;min-width:0}
+.android.compact-layout .reading-exit{min-height:44px}
+@media(max-width:600px){
+  .compact-layout .reading-view{padding:10px 8px 24px}
+  .compact-layout .reading-beat{padding:12px 14px 14px}
+  .compact-layout .reading-text{font-size:1.0625rem;line-height:1.65}
+  .compact-layout .reading-exits{gap:6px}
+}
+
+/* Landscape phones: scrolling the page once brings the diagram bar and the whole diagram into view. */
+@media(max-height:520px){
+  .compact-layout:not(.diagram-fullscreen) .graph{height:max(200px,calc(100dvh - 124px))}
+  .compact-layout:not(.diagram-fullscreen) .reading-mode .reading-view{height:max(200px,calc(100dvh - 124px))}
+}

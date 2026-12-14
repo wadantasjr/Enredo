@@ -8,6 +8,8 @@ Enredo.session = {
   navigationCollapsed: false,
   fullscreenNavigationCollapsed: true,
   detailsCollapsed: false,
+  navigationDrawer: false,
+  detailsDrawer: false,
   diagramScroll: 0,
   viewMode: 'timeline',
   lastMapMode: 'timeline',
