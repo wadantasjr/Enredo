@@ -84,12 +84,43 @@ Enredo.diagramEditing = ((app) => {
     if (!editor) return;
     const current = editor;
     editor = null;
+    current.stopFollowing?.();
     current.element.remove();
     if (commit) current.commit(current.input.value.trim());
   }
 
   function cancel() {
     close(false);
+  }
+
+  // Closes an open context menu or inline editor. Returns true when something was closed.
+  function dismiss() {
+    if (!$('diagramContextMenu').hidden) {
+      hideMenu();
+      return true;
+    }
+    if (!editor) return false;
+    cancel();
+    return true;
+  }
+
+  // Keeps the inline editor inside the diagram and above the soft keyboard.
+  function revealEditor(current) {
+    if (editor !== current) return;
+    const box = graph().getBoundingClientRect(), rect = current.element.getBoundingClientRect(), {view} = app.diagram;
+    const shift = (start,end,low,high) => start < low ? low - start : end > high ? Math.max(high - end,low - start) : 0;
+    const bottom = Math.min(box.bottom,window.visualViewport?.height ?? window.innerHeight);
+    const dx = shift(rect.left,rect.right,box.left + 12,box.right - 12);
+    const dy = shift(rect.top,rect.bottom,box.top + 12,Math.max(box.top + 12 + rect.height,bottom - 12));
+    if (dx || dy) {
+      view.x += dx;
+      view.y += dy;
+      app.diagram.updateView();
+    }
+    current.element.scrollIntoView({block:'nearest',inline:'nearest'});
+    // The diagram clips its content; only the page may scroll here.
+    graph().scrollTop = 0;
+    graph().scrollLeft = 0;
   }
 
   function sync() {
@@ -134,9 +165,36 @@ Enredo.diagramEditing = ((app) => {
       setTimeout(() => { if (editor === current) close(true); },0);
     });
     input.addEventListener('pointerdown',event => event.stopPropagation());
+    const actions = element.querySelector('.note-editor-actions');
+    if (actions) {
+      // Keep the focus in the note so the blur does not save before Cancel runs.
+      for (const type of ['pointerdown','mousedown']) actions.addEventListener(type,event => {
+        event.preventDefault();
+        event.stopPropagation();
+      });
+      actions.addEventListener('click',event => {
+        const button = event.target.closest('[data-note-editor]');
+        if (!button || editor !== current) return;
+        close(button.dataset.noteEditor === 'save');
+        focusGraph();
+      });
+    }
     input.focus({preventScroll:true});
     if (multiline) input.setSelectionRange(input.value.length,input.value.length);
     else input.select();
+    if (app.platform.touchInput()) {
+      // Typing needs readable text, so a small zoom grows to 100% around the editor.
+      if (app.diagram.view.zoom < .9) {
+        const box = graph().getBoundingClientRect(), rect = element.getBoundingClientRect();
+        app.diagram.zoomAt(1 / app.diagram.view.zoom,rect.left + rect.width / 2 - box.left,rect.top + rect.height / 2 - box.top);
+      }
+      const follow = () => revealEditor(current);
+      requestAnimationFrame(follow);
+      // The soft keyboard resizes the visible area after the focus.
+      window.visualViewport?.addEventListener('resize',follow);
+      setTimeout(follow,400);
+      current.stopFollowing = () => window.visualViewport?.removeEventListener('resize',follow);
+    }
   }
 
   function compose({point,chapterId,kind,from = null}) {
@@ -216,7 +274,9 @@ Enredo.diagramEditing = ((app) => {
     element.className = 'canvas-sticky note-editor color-' + color;
     Object.assign(element.style,{left:box.x + 'px',top:box.y + 'px',width:app.diagram.noteWidth + 'px',minHeight:box.height + 'px'});
     element.innerHTML = '<textarea class="inline-editor" rows="4" maxlength="2000" aria-label="' + tx('noteText') + '" placeholder="' +
-      tx('notePlaceholder') + '"></textarea>';
+      tx('notePlaceholder') + '"></textarea>' + (app.platform.touchInput() ? '<div class="note-editor-actions">' +
+      '<button type="button" class="btn small" data-note-editor="cancel">' + tx('cancel') + '</button>' +
+      '<button type="button" class="btn small primary" data-note-editor="save">' + tx('save') + '</button></div>' : '');
     const input = element.querySelector('textarea');
     input.value = text;
     return {element,input};
@@ -572,25 +632,33 @@ Enredo.diagramEditing = ((app) => {
       if (!menu.contains(event.target)) hideMenu();
     },{passive:true});
     graph().addEventListener('contextmenu',event => {
-      if (app.session.connectMode || link || event.target.closest('.inline-editor')) return;
-      const card = event.target.closest('[data-node]'), note = event.target.closest('[data-note]');
-      if (card) {
+      if (event.target.closest('.inline-editor')) return;
+      // On touch the long press in diagram-input opens the menu; the browser's own long-press menu is not used.
+      if (app.platform.recentTouch()) {
         event.preventDefault();
-        showMenu(card.dataset.node,event.clientX,event.clientY);
-      } else if (note) {
-        event.preventDefault();
-        showNoteMenu(note.dataset.note,event.clientX,event.clientY);
-      } else if (event.target === graph() && canEdit()) {
-        event.preventDefault();
-        showCanvasMenu(event.clientX,event.clientY);
+        return;
       }
+      if (contextMenuAt(event.target,event.clientX,event.clientY)) event.preventDefault();
     });
+  }
+
+  // Opens the card, note or background menu for a right-click or a long press. Returns true when a menu opened.
+  function contextMenuAt(target,clientX,clientY) {
+    if (app.session.connectMode || link || app.castPanel.placing()) return false;
+    const card = target.closest('[data-node]'), note = target.closest('[data-note]');
+    if (card) showMenu(card.dataset.node,clientX,clientY);
+    else if (note) showNoteMenu(note.dataset.note,clientX,clientY);
+    else if (target === graph() && canEdit()) showCanvasMenu(clientX,clientY);
+    else return false;
+    return !$('diagramContextMenu').hidden;
   }
 
   return {
     bindEvents,
     cancel,
     composeAt,
+    contextMenuAt,
+    dismiss,
     editEdgeLabel,
     editNote,
     editTitle,

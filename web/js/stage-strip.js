@@ -28,7 +28,7 @@ Enredo.stageStrip = ((app) => {
         (stage.id === selectedStage ? ' current' : '') + '" draggable="true" data-stage-id="' + esc(stage.id) + '" title="' +
         esc(name + ' · ' + app.workspace.countText(count,'countNode')) + '"><span class="clip">' + esc(name) + '</span><span class="count">' +
         count + '</span></button>';
-    }).join('') + '<p class="stage-strip-hint">' + tx('stageStripHint') + '</p>';
+    }).join('') + '<p class="stage-strip-hint">' + tx(app.platform.touchInput() ? 'stageStripTouchHint' : 'stageStripHint') + '</p>';
   }
 
   function visitStage(stageId) {
@@ -52,7 +52,10 @@ Enredo.stageStrip = ((app) => {
     const list = $('stageStripList');
     list.addEventListener('click',event => {
       const chip = event.target.closest('[data-stage-id]');
-      if (chip) visitStage(chip.dataset.stageId);
+      if (!chip) return;
+      // On touch the tap picks the stage to place on a card; the Structure view still lists its beats.
+      if (app.platform.touchInput()) app.castPanel.startPlacing({kind:'stage',id:chip.dataset.stageId});
+      else visitStage(chip.dataset.stageId);
     });
     list.addEventListener('dragstart',event => {
       const chip = event.target.closest('[data-stage-id]');

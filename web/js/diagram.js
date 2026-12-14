@@ -485,11 +485,22 @@ Enredo.diagram = ((app) => {
 
   function updateView() {
     $('world').style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.zoom + ')';
+    // Touch targets inside the scaled world use it to keep a steady size on screen.
+    $('world').style.setProperty('--view-zoom',view.zoom);
+    stickLaneLabels();
     $('graph').style.backgroundPosition = (view.x % 20) + 'px ' + (view.y % 20) + 'px';
     $('zoomLevel').textContent = Math.round(view.zoom*100) + '%';
     $('zoomIn').disabled = view.zoom >= 2.8;
     $('zoomOut').disabled = view.zoom <= .10;
     renderMinimap();
+  }
+
+  // Lane names stay at the left edge while the lanes are panned sideways.
+  function stickLaneLabels() {
+    const row = scene.lanes?.rows[0], world = $('world');
+    const shift = row ? Math.max(0,(8 - view.x) / view.zoom - (row.x + 12)) : 0;
+    world.style.setProperty('--lane-shift',shift + 'px');
+    world.classList.toggle('lanes-stuck',shift > 0);
   }
 
   function keepPosition(previous,next) {
