@@ -234,17 +234,19 @@ Enredo.diagramInput = ((app) => {
     });
     graph.addEventListener('wheel',event => {
       if (event.target.closest('.graph-controls')) return;
+      if (event.target.closest('.diagram-context-menu, .inline-editor, .lens-bar')) return;
       event.preventDefault();
-      if (event.ctrlKey || event.metaKey) {
-        const rect = graph.getBoundingClientRect();
-        const delta = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
-        app.diagram.zoomAt(Math.exp(-delta*.003),event.clientX-rect.left,event.clientY-rect.top);
-      } else {
-        const scale = event.deltaMode === 1 ? 16 : 1;
-        app.diagram.view.x -= event.deltaX*scale + (event.shiftKey ? event.deltaY*scale : 0);
-        app.diagram.view.y -= event.shiftKey ? 0 : event.deltaY*scale;
+      const scale = event.deltaMode === 1 ? 16 : 1;
+      if (event.shiftKey && !event.ctrlKey && !event.metaKey) {
+        // Shift + wheel pans; a plain vertical wheel moves sideways.
+        app.diagram.view.x -= (event.deltaX || event.deltaY)*scale;
+        if (event.deltaX) app.diagram.view.y -= event.deltaY*scale;
         app.diagram.updateView();
+        return;
       }
+      // The wheel (and Ctrl/Meta + wheel, also trackpad pinch) zooms at the cursor.
+      const rect = graph.getBoundingClientRect();
+      app.diagram.zoomAt(Math.exp(-event.deltaY*scale*.003),event.clientX-rect.left,event.clientY-rect.top);
     },{passive:false});
     graph.addEventListener('keydown',event => {
       if (event.target !== graph || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
