@@ -8,7 +8,7 @@
 
 ## Estado do editor
 
-Base consultada em 10 de dezembro de 2026. A branch `main` está no merge `4da5e7a`, que incorpora a Enciclopédia do Universo de `fc21337`. Esse código é posterior à tag `v1.10.0`. O manifesto Android ainda declara `1.10.0`. Use o histórico local para conferir mudanças posteriores.
+Base consultada em 14 de dezembro de 2026, na versão `1.11.0` (tag `v1.11.0`), que reúne a Enciclopédia do Universo, o redesenho centrado no diagrama e o suporte a toque e telas estreitas no Android. Use o histórico local para conferir mudanças posteriores.
 
 - O editor organiza projetos em grupos, capítulos, situações e caminhos. Inclui resumo formatado com links internos, capas e galerias, estrutura narrativa, personagens com fases e relacionamentos, e gestão de tarefas e sprints.
 - A navegação do projeto agrupa resumo, estrutura e Timeline em **Narrativa**. **Revisão** reúne História inteira e Mapa. **Referências** reúne Personagens e Universo. **Produção** abre a Gestão de projeto. Grupos e capítulos continuam disponíveis na navegação lateral.
@@ -55,9 +55,9 @@ O [README](../README.md) descreve os fluxos de uso em inglês e português. O [g
 
 ## Pendências do Android (redesenho centrado no diagrama)
 
-As quatro fases do redesenho foram testadas só no desktop (Chrome, mouse e teclado). Antes de publicar o APK, revise no Android. Os itens marcados foram resolvidos nas fases A (toque) e B (telas estreitas) e conferidos com toque emulado no navegador em 360×780, 412×915 e 915×412; o teste no aparelho fica no primeiro item.
+As quatro fases do redesenho foram feitas e testadas no desktop (Chrome, mouse e teclado). Os itens abaixo foram resolvidos nas fases A (toque) e B (telas estreitas), conferidos com toque emulado no navegador em 360×780, 412×915 e 915×412 e aprovados no aparelho antes da versão 1.11.0.
 
-- [ ] **Teste geral das quatro fases no APK**: Capítulo, História inteira e Mapa, tela cheia, os dois idiomas, tema escuro, backup JSON antigo e PDF.
+- [x] **Teste geral das quatro fases no APK**: Capítulo, História inteira e Mapa, tela cheia, os dois idiomas, tema escuro, backup JSON antigo e PDF.
 - [x] **Arrastar do painel lateral para um cartão** (Elenco, Mundo e etapas da faixa Estrutura): usa arrastar e soltar do HTML, que não funciona com toque. No toque, tocar no item entra no modo "colocar" (`castPanel.startPlacing`) e o próximo toque em um cartão aplica a mesma regra do soltar; o fundo, **Cancelar**, Esc ou Voltar desistem. A ficha no painel de detalhes ganhou **Incluir em «situação»** e **Escolher situação…**. No toque, a etapa da faixa entra no modo "colocar" em vez de ir para as situações dela.
 - [x] **Menus de contexto do cartão, da nota e do fundo**: o toque longo (500 ms, até 10 px de movimento) abre o mesmo menu em `diagram-input.js`, cancela o arraste e o clique seguinte; o menu nativo do navegador é bloqueado logo após um toque. Itens com 40 px de altura no Android, sem os atalhos de teclado.
 - [x] **Duplo clique no fundo para criar situação** e **duplo clique no cartão ou na nota para editar**: o toque duplo é detectado pelo próprio editor (dois toques em até 400 ms no mesmo alvo); `touch-action:none` no diagrama impede o zoom da página e a pinça continua funcionando.
