@@ -172,3 +172,21 @@ dialog.quick-search{width:min(560px,calc(100vw - 28px));margin-top:12vh;overflow
 @media(max-width:600px){.search-launch>span[data-i18n]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 @media(max-width:1599px){.full-views .tab>span[data-icon]{display:none}}
 @media(max-width:1599px){.labeled-tool{gap:0;padding-inline:8px}.labeled-tool>span[data-i18n]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+/* Touch: place mode, larger targets and editor buttons. */
+/* Sits above the zoom controls so the highlight bar at the top stays visible. */
+.place-note{top:auto;bottom:64px;display:flex;align-items:center;gap:10px;z-index:7;padding:5px 6px 5px 11px;pointer-events:auto}
+.place-note .btn{min-height:30px}
+.graph.placing .node{cursor:copy}
+.note-editor-actions{display:flex;justify-content:flex-end;gap:6px;padding-top:5px}
+/* About 36px on screen at any zoom; the port itself is 11px wide. */
+@media(pointer:coarse){
+  .port.out::after{inset:calc(-1 * min(60px,max(12px,(36px / var(--view-zoom,1) - 11px) / 2)))}
+  .diagram-context-menu button{min-height:40px}
+  .diagram-context-menu kbd{display:none}
+}
+.android .port.out::after{inset:calc(-1 * min(60px,max(12px,(36px / var(--view-zoom,1) - 11px) / 2)))}
+.android .diagram-context-menu button{min-height:40px}
+.android .diagram-context-menu kbd{display:none}
+.android .place-note .btn,.android .note-editor-actions .btn{min-height:40px}
+.android .graph{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

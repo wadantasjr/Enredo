@@ -55,16 +55,16 @@ O [README](../README.md) descreve os fluxos de uso em inglês e português. O [g
 
 ## Pendências do Android (redesenho centrado no diagrama)
 
-As quatro fases do redesenho foram testadas só no desktop (Chrome, mouse e teclado). Antes de publicar o APK, revise no Android:
+As quatro fases do redesenho foram testadas só no desktop (Chrome, mouse e teclado). Antes de publicar o APK, revise no Android. Os itens marcados foram resolvidos na fase A (toque) e conferidos com toque emulado no navegador; o teste no aparelho fica no primeiro item.
 
 - [ ] **Teste geral das quatro fases no APK**: Capítulo, História inteira e Mapa, tela cheia, os dois idiomas, tema escuro, backup JSON antigo e PDF.
-- [ ] **Arrastar do painel lateral para um cartão** (Elenco, Mundo e etapas da faixa Estrutura): usa arrastar e soltar do HTML, que não funciona com toque. Criar uma alternativa por toque, por exemplo tocar no item e depois no cartão, ou um botão "Adicionar à situação selecionada".
-- [ ] **Menus de contexto do cartão, da nota e do fundo**: abrem com o botão direito. Confirmar que o toque longo abre o mesmo menu e não compete com o arraste do cartão nem com o movimento do mapa.
-- [ ] **Duplo clique no fundo para criar situação** e **duplo clique no cartão ou na nota para editar**: verificar o toque duplo, que pode ser lido como zoom.
-- [ ] **Arrastar a porta de saída para conectar**: a porta é pequena para o dedo; aumentar a área de toque e conferir que não inicia o arraste do cartão.
-- [ ] **Atalhos de teclado** (Tab, Shift+Enter, Enter, F2, Delete, Esc, Ctrl+K): não existem sem teclado. Garantir que tudo tenha caminho por toque (menu do cartão, botões do painel, botão Buscar no topo e o × da barra de destaque).
-- [ ] **Editores no próprio cartão** (título, rótulo da conexão, nota adesiva): conferir teclado virtual, foco e rolagem; a nota salva com Ctrl+Enter, então no celular depende de tocar fora para salvar.
-- [ ] **Arrastar notas adesivas** com o dedo sem selecionar nem mover o mapa.
+- [x] **Arrastar do painel lateral para um cartão** (Elenco, Mundo e etapas da faixa Estrutura): usa arrastar e soltar do HTML, que não funciona com toque. No toque, tocar no item entra no modo "colocar" (`castPanel.startPlacing`) e o próximo toque em um cartão aplica a mesma regra do soltar; o fundo, **Cancelar**, Esc ou Voltar desistem. A ficha no painel de detalhes ganhou **Incluir em «situação»** e **Escolher situação…**. No toque, a etapa da faixa entra no modo "colocar" em vez de ir para as situações dela.
+- [x] **Menus de contexto do cartão, da nota e do fundo**: o toque longo (500 ms, até 10 px de movimento) abre o mesmo menu em `diagram-input.js`, cancela o arraste e o clique seguinte; o menu nativo do navegador é bloqueado logo após um toque. Itens com 40 px de altura no Android, sem os atalhos de teclado.
+- [x] **Duplo clique no fundo para criar situação** e **duplo clique no cartão ou na nota para editar**: o toque duplo é detectado pelo próprio editor (dois toques em até 400 ms no mesmo alvo); `touch-action:none` no diagrama impede o zoom da página e a pinça continua funcionando.
+- [x] **Arrastar a porta de saída para conectar**: no toque, a área invisível da porta tem cerca de 36 px na tela em qualquer zoom (variável `--view-zoom`) e o arraste a partir dela cria a conexão sem mover o cartão.
+- [x] **Atalhos de teclado** (Tab, Shift+Enter, Enter, F2, Delete, Esc, Ctrl+K): o menu do toque longo traz próxima situação, caminho alternativo, renomear e excluir; o × da barra de destaque limpa o destaque; o botão Buscar fica visível (só ícone em telas estreitas); Voltar fecha menu, editor e modo "colocar".
+- [x] **Editores no próprio cartão** (título, rótulo da conexão, nota adesiva): no toque, o zoom sobe para 100% em volta do editor, e o diagrama e a página se movem para mantê-lo visível quando o teclado virtual abre (`visualViewport`). A nota ganhou botões **Salvar** e **Cancelar**.
+- [x] **Arrastar notas adesivas** com o dedo sem selecionar nem mover o mapa (conferido; o toque longo na nota abre o menu dela).
 - [ ] **Raias de personagens**: legibilidade em tela pequena, zoom inicial e movimento lateral; os cartões não são arrastáveis nesse modo.
 - [ ] **Busca rápida**: abrir pelo botão Buscar (o atalho Ctrl+K não existe), teclado virtual e escolha do resultado por toque.
 - [ ] **Leitura**: tamanho da fonte e rolagem em tela estreita.

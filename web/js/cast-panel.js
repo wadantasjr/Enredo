@@ -7,6 +7,10 @@ Enredo.castPanel = ((app) => {
   const dragType = 'application/x-enredo';
   const tabs = ['chapters','cast','world'];
   let worldFilter = 'all';
+  // Touch screens cannot drag from the side panel, so a tap picks an item and the next tap on a card places it.
+  let placingItem = null;
+  // The beat selected before a character or entry took over the details panel.
+  let lastBeat = null;
 
   const project = () => app.store.project();
   const entryName = entry => entry?.name?.trim() || t('untitled');
@@ -36,7 +40,7 @@ Enredo.castPanel = ((app) => {
     return '<div class="side-section"><span class="side-label">' + tx('characters') + '</span><div class="chapter-section-actions">' +
       '<button type="button" class="icon-btn small" data-cast-action="new-character" title="' + tx('newCharacter') + '" aria-label="' +
       tx('newCharacter') + '">' + icon('plus') + '</button></div></div>' +
-      (list ? '<p class="hint side-hint">' + tx('castDragHint') + '</p><ul class="cast-list">' + list + '</ul>' :
+      (list ? '<p class="hint side-hint">' + tx(app.platform.touchInput() ? 'castTouchHint' : 'castDragHint') + '</p><ul class="cast-list">' + list + '</ul>' :
         '<p class="hint side-hint">' + tx('castEmpty') + '</p>');
   }
 
@@ -53,7 +57,7 @@ Enredo.castPanel = ((app) => {
     return '<div class="side-section"><span class="side-label">' + tx('universe') + '</span><div class="chapter-section-actions">' +
       '<button type="button" class="icon-btn small" data-world-action="create" title="' + tx('newWorldEntry') + '" aria-label="' +
       tx('newWorldEntry') + '">' + icon('plus') + '</button></div></div>' + filter +
-      (list ? '<p class="hint side-hint">' + tx('worldDragHint') + '</p><ul class="cast-list">' + list + '</ul>' :
+      (list ? '<p class="hint side-hint">' + tx(app.platform.touchInput() ? 'worldTouchHint' : 'worldDragHint') + '</p><ul class="cast-list">' + list + '</ul>' :
         '<p class="hint side-hint">' + tx(p.worldEntries?.length ? 'universeNoMatches' : 'worldEmpty') + '</p>');
   }
 
@@ -91,6 +95,15 @@ Enredo.castPanel = ((app) => {
       esc(chapters.get(node.chapter) ?? '') + '</small></span></button></div>').join('') + '</div>';
   }
 
+  function placeActions(p,kind,id) {
+    const beat = lastBeat && p.nodes.find(node => node.id === lastBeat);
+    const canPlace = app.session.hasMapView() && !!app.store.chapter() && !app.workspace.mapImageOnly();
+    return (beat ? '<button type="button" class="btn" data-focus-add="' + kind + '" data-focus-id="' + esc(id) + '">' + icon('plus') + ' ' +
+      tx('addToBeat',{name:beat.title || t('untitled')}) + '</button>' : '') +
+      (canPlace ? '<button type="button" class="btn" data-focus-place="' + kind + '" data-focus-id="' + esc(id) + '">' + icon('link') + ' ' +
+        tx('chooseBeatToAdd') + '</button>' : '');
+  }
+
   // Short profile shown in the details panel while a character or universe entry is selected.
   function renderFocus() {
     const p = project(), focus = focusedEntity(p);
@@ -101,8 +114,8 @@ Enredo.castPanel = ((app) => {
         '<div><strong>' + esc(character.name) + '</strong>' + (character.alias ? '<small>' + esc(character.alias) + '</small>' : '') + '</div></div>' +
         (character.description ? '<p class="entity-summary-text">' + esc(character.description) + '</p>' : '') +
         '<section class="paths"><div class="paths-title"><span>' + tx('appearsIn') + '</span><span class="count">' + beats.length + '</span></div>' +
-        beatList(p,beats) + '</section><div class="entity-summary-actions"><button type="button" class="btn primary" data-focus-open>' +
-        icon('people') + ' ' + tx('openFullProfile') + '</button></div></div>';
+        beatList(p,beats) + '</section><div class="entity-summary-actions">' + placeActions(p,'character',character.id) +
+        '<button type="button" class="btn primary" data-focus-open>' + icon('people') + ' ' + tx('openFullProfile') + '</button></div></div>';
     }
     const entry = focus.record, beats = beatsWithEntry(p,entry);
     const tags = entry.tags.length ? '<p class="entity-summary-tags">' + entry.tags.map(tag => '<span>' + esc(tag) + '</span>').join('') + '</p>' : '';
@@ -110,8 +123,8 @@ Enredo.castPanel = ((app) => {
       '</span><div><strong>' + esc(entryName(entry)) + '</strong><small>' + tx('worldCategory-' + entry.category) + '</small></div></div>' +
       (entry.description ? '<p class="entity-summary-text">' + esc(entry.description) + '</p>' : '') + tags +
       '<section class="paths"><div class="paths-title"><span>' + tx('linkedBeats') + '</span><span class="count">' + beats.length + '</span></div>' +
-      beatList(p,beats) + '</section><div class="entity-summary-actions"><button type="button" class="btn primary" data-focus-open>' +
-      icon('globe') + ' ' + tx('openInUniverse') + '</button></div></div>';
+      beatList(p,beats) + '</section><div class="entity-summary-actions">' + placeActions(p,'universe',entry.id) +
+      '<button type="button" class="btn primary" data-focus-open>' + icon('globe') + ' ' + tx('openInUniverse') + '</button></div></div>';
   }
 
   function focusTitle() {
@@ -120,6 +133,7 @@ Enredo.castPanel = ((app) => {
   }
 
   function setFocus(kind,id) {
+    if (app.store.nodeById(app.session.selection)) lastBeat = app.session.selection;
     app.session.focusEntity = {kind,id};
     app.session.selection = null;
     app.diagram.stopConnect();
@@ -186,6 +200,47 @@ Enredo.castPanel = ((app) => {
     }
   }
 
+  function itemLabel(payload) {
+    const p = project();
+    if (payload.kind === 'character') return p.characters?.find(item => item.id === payload.id)?.name ?? '';
+    if (payload.kind === 'universe') return entryName(p.worldEntries?.find(item => item.id === payload.id));
+    const stage = app.narrative.activeNarrativeModel(p).stages.find(item => item.id === payload.id);
+    return stage ? app.structure.narrativeText(stage.name) : '';
+  }
+
+  function renderPlaceNote() {
+    const note = $('placeNote');
+    note.hidden = !placingItem;
+    $('graph').classList.toggle('placing',!!placingItem);
+    if (!placingItem) {
+      note.innerHTML = '';
+      return;
+    }
+    note.innerHTML = '<span>' + tx(placingItem.kind === 'stage' ? 'tapCardToSetStage' : 'tapCardToAdd',{name:itemLabel(placingItem) || t('untitled')}) + '</span>' +
+      '<button type="button" class="btn small" data-place-cancel>' + tx('cancel') + '</button>';
+  }
+
+  function startPlacing(payload) {
+    app.diagram.stopConnect();
+    app.diagramEditing.dismiss();
+    placingItem = {kind:payload.kind,id:payload.id};
+    renderPlaceNote();
+  }
+
+  function cancelPlacing() {
+    if (!placingItem) return;
+    placingItem = null;
+    renderPlaceNote();
+  }
+
+  function placeOn(id) {
+    const payload = placingItem, node = app.store.nodeById(id);
+    cancelPlacing();
+    if (payload && node) dropOnNode(node,payload);
+  }
+
+  const placing = () => !!placingItem;
+
   function readPayload(event) {
     try {
       const payload = JSON.parse(event.dataTransfer.getData(dragType));
@@ -249,7 +304,9 @@ Enredo.castPanel = ((app) => {
       }
       const item = event.target.closest('[data-cast-kind]');
       if (item) {
-        setFocus(item.dataset.castKind,item.dataset.castId);
+        const payload = {kind:item.dataset.castKind,id:item.dataset.castId};
+        setFocus(payload.kind,payload.id);
+        if (app.platform.touchInput() && app.session.hasMapView() && app.store.chapter() && !app.workspace.mapImageOnly()) startPlacing(payload);
         return;
       }
       if (event.target.closest('[data-cast-action="new-character"]')) app.characters.profileDialog();
@@ -275,16 +332,33 @@ Enredo.castPanel = ((app) => {
     });
     $('inspector').addEventListener('click',event => {
       if (event.target.closest('[data-focus-open]')) openFocus();
+      const add = event.target.closest('[data-focus-add]'), place = event.target.closest('[data-focus-place]');
+      const node = add && app.store.nodeById(lastBeat);
+      if (node) dropOnNode(node,{kind:add.dataset.focusAdd,id:add.dataset.focusId});
+      if (place) startPlacing({kind:place.dataset.focusPlace,id:place.dataset.focusId});
     });
+    $('placeNote').addEventListener('click',event => {
+      if (event.target.closest('[data-place-cancel]')) cancelPlacing();
+    });
+    document.addEventListener('keydown',event => {
+      if (event.key !== 'Escape' || !placingItem) return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancelPlacing();
+    },true);
     bindGraphDrop();
   }
 
   return {
     bindEvents,
+    cancelPlacing,
     dragType,
     focusTitle,
+    placeOn,
+    placing,
     render,
     renderFocus,
-    startDrag
+    startDrag,
+    startPlacing
   };
 })(Enredo);

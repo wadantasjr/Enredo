@@ -485,6 +485,8 @@ Enredo.diagram = ((app) => {
 
   function updateView() {
     $('world').style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.zoom + ')';
+    // Touch targets inside the scaled world use it to keep a steady size on screen.
+    $('world').style.setProperty('--view-zoom',view.zoom);
     $('graph').style.backgroundPosition = (view.x % 20) + 'px ' + (view.y % 20) + 'px';
     $('zoomLevel').textContent = Math.round(view.zoom*100) + '%';
     $('zoomIn').disabled = view.zoom >= 2.8;

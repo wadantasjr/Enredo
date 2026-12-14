@@ -37,6 +37,41 @@ Enredo.diagramInput = ((app) => {
     const graph = $('graph');
     const touches = new Map();
     let drag = null, pinch = null, suppressClick = false, linkPointer = null;
+    // A finger held still opens the context menu; taps close together act as a double click.
+    let longPress = null, lastTap = null;
+
+    function cancelLongPress() {
+      if (!longPress) return;
+      clearTimeout(longPress.timer);
+      longPress = null;
+    }
+
+    function startLongPress(event) {
+      cancelLongPress();
+      const press = {pointer:event.pointerId,x:event.clientX,y:event.clientY,target:event.target};
+      press.timer = setTimeout(() => {
+        if (longPress !== press) return;
+        longPress = null;
+        if (touches.size !== 1 || drag?.pointer !== press.pointer || drag.started) return;
+        if (!app.diagramEditing.contextMenuAt(press.target,press.x,press.y)) return;
+        // The menu takes over the gesture: no card move, no pan and no click after the finger lifts.
+        drag = null;
+        graph.classList.remove('panning');
+        suppressClick = true;
+        navigator.vibrate?.(12);
+      },500);
+      longPress = press;
+    }
+
+    // Detects the second tap of a touch double tap; the browser may report it as two single clicks.
+    function touchDoubleTap(event,key) {
+      if (app.platform.pointerType() !== 'touch' || event.detail === 0) return false;
+      const now = Date.now();
+      const double = !!lastTap && lastTap.key === key && now - lastTap.time < 400 &&
+        Math.hypot(event.clientX - lastTap.x,event.clientY - lastTap.y) < 30;
+      lastTap = double ? null : {key,time:now,x:event.clientX,y:event.clientY};
+      return double;
+    }
 
     function touchSpan() {
       const [first,second] = touches.values();
@@ -74,12 +109,13 @@ Enredo.diagramInput = ((app) => {
       if ((!touch && touches.size) || (drag?.started && !touches.size)) return;
       if (!touches.size) suppressClick = false;
       const target = event.target;
-      const control = target.closest('.graph-controls,.minimap,.empty-canvas,.inline-editor,.diagram-context-menu');
+      const control = target.closest('.graph-controls,.minimap,.empty-canvas,.inline-editor,.diagram-context-menu,.note-editor-actions,.place-note');
       if (touch) {
         if (control && !touches.size) return;
         touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
         if (touches.size >= 2) {
           // A second finger turns the gesture into a map zoom, discarding any partial card move.
+          cancelLongPress();
           if (drag) finishDrag(true);
           pinch = touchSpan();
           suppressClick = true;
@@ -113,6 +149,7 @@ Enredo.diagramInput = ((app) => {
         field:app.session.positionField(),x,y,started:false};
       if (item) button.setPointerCapture(event.pointerId);
       if (event.button === 1) event.preventDefault();
+      if (touch && !app.session.connectMode) startLongPress(event);
     });
 
     graph.addEventListener('pointermove',event => {
@@ -139,8 +176,10 @@ Enredo.diagramInput = ((app) => {
         return;
       }
       const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
-      if (!drag.started && Math.hypot(dx,dy) < 4) return;
+      // A finger wobbles more than a mouse, so touch needs a longer move before a drag starts.
+      if (!drag.started && Math.hypot(dx,dy) < (event.pointerType === 'touch' ? 10 : 4)) return;
       if (!drag.started) {
+        cancelLongPress();
         drag.started = true;
         suppressClick = true;
         if (!drag.item) graph.setPointerCapture(event.pointerId);
@@ -185,6 +224,7 @@ Enredo.diagramInput = ((app) => {
     });
 
     function finish(event,cancelled = false) {
+      if (longPress?.pointer === event.pointerId) cancelLongPress();
       if (linkPointer === event.pointerId) {
         touches.delete(event.pointerId);
         linkPointer = null;
@@ -214,19 +254,27 @@ Enredo.diagramInput = ((app) => {
       const card = event.target.closest('[data-node]');
       const edge = event.target.closest('[data-edge]');
       const note = event.target.closest('[data-note]');
+      if (app.castPanel.placing()) {
+        // While placing a side panel item, a card receives it and the background cancels.
+        if (card) app.castPanel.placeOn(card.dataset.node);
+        else if (event.target === graph) app.castPanel.cancelPlacing();
+        return;
+      }
+      const key = card ? 'node:' + card.dataset.node : note ? 'note:' + note.dataset.note : event.target === graph ? 'graph' : '';
+      const double = event.detail === 2 || (!!key && touchDoubleTap(event,key));
       if (note) {
-        if (event.detail === 2 && !app.session.connectMode) app.diagramEditing.editNote(note.dataset.note);
+        if (double && !app.session.connectMode) app.diagramEditing.editNote(note.dataset.note);
         return;
       }
       const section = event.target.closest('[data-map-section]');
       if (section) app.mapGrouping.toggle(section.dataset.mapSection,section.dataset.mapId);
-      else if (card && event.detail === 2 && !app.session.connectMode) app.diagramEditing.editTitle(card.dataset.node);
+      else if (card && double && !app.session.connectMode) app.diagramEditing.editTitle(card.dataset.node);
       else if (card) activateCard(card.dataset.node,event.detail === 0);
       else if (edge && !app.session.connectMode) {
         if (edge.classList.contains('wire-label')) app.diagramEditing.editEdgeLabel(edge.dataset.edge);
         else app.paths.edgeDialog(edge.dataset.edge);
       }
-      else if (event.target === graph && event.detail === 2 && !app.session.connectMode) app.diagramEditing.composeAt(event.clientX,event.clientY);
+      else if (event.target === graph && double && !app.session.connectMode) app.diagramEditing.composeAt(event.clientX,event.clientY);
       else if (event.target === graph && app.session.selection && !app.session.connectMode && !app.workspace.mapImageOnly()) {
         app.session.selection = null;
         app.workspace.render();
