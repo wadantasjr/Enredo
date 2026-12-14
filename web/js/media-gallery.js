@@ -9,10 +9,9 @@ Enredo.mediaGallery = ((app) => {
   let busy = false;
 
   function launcher(type,owner) {
-    const imageOnly = imagesOnly(type);
+    const imageOnly = imagesOnly(type), label = tx(imageOnly ? 'imageGallery' : 'mediaGallery');
     return '<button type="button" class="btn" aria-haspopup="dialog" data-gallery-owner="' + type +
-      '" data-gallery-id="' + esc(owner.id) + '">' + icon(imageOnly ? 'image' : 'folder') + ' ' +
-      tx(imageOnly ? 'imageGallery' : 'mediaGallery') + '</button>';
+      '" data-gallery-id="' + esc(owner.id) + '" title="' + label + '">' + icon(imageOnly ? 'image' : 'folder') + ' ' + label + '</button>';
   }
 
   function ownerFor(project,type,id) {

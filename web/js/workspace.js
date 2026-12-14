@@ -3,6 +3,8 @@ Enredo.workspace = ((app) => {
 
   const { $, esc, number, icon, bindActions } = app.dom;
   const { t, tx } = app.preferences;
+  const compactQuery = window.matchMedia('(max-width: 940px), (max-height: 520px) and (pointer: coarse)');
+  let lastDrawerPlace = '';
 
   function bindNavigationResize() {
     const root = $('app'), handle = $('navigationResizer');
@@ -308,18 +310,78 @@ Enredo.workspace = ((app) => {
     fullscreenButton.innerHTML = icon(diagramFullscreen ? 'contract' : 'expand');
     fullscreenButton.hidden = !hasDiagram;
 
-    const navigationVisible = atHome || !(diagramFullscreen ? fullscreenNavigationCollapsed : navigationCollapsed);
+    // On phones and small tablets both side panels become drawers over the diagram.
+    const compact = compactLayout();
+    document.documentElement.classList.toggle('compact-layout',compact);
+    if (compact) {
+      const place = drawerPlace();
+      if (place !== lastDrawerPlace) app.session.navigationDrawer = app.session.detailsDrawer = false;
+      lastDrawerPlace = place;
+    }
+    const navigationVisible = compact ? app.session.navigationDrawer :
+      atHome || !(diagramFullscreen ? fullscreenNavigationCollapsed : navigationCollapsed);
     renderPanelToggle('toggleNavigation',navigationVisible,'showNavigation','hideNavigation');
     $('navigationPanel').hidden = !navigationVisible;
     $('app').classList.toggle('navigation-collapsed',!navigationVisible);
+    $('openNavigation').hidden = !compact;
+    $('openNavigation').setAttribute('aria-expanded',navigationVisible);
+    $('closeNavigation').hidden = !compact;
 
     const imageOnly = hasDiagram && mapImageOnly();
-    const showDetails = hasDiagram && !imageOnly && !detailsCollapsed;
+    const showDetails = hasDiagram && !imageOnly && (compact ? app.session.detailsDrawer : !detailsCollapsed);
     $('toggleDetails').hidden = !hasDiagram || imageOnly;
     renderPanelToggle('toggleDetails',showDetails,'showDetails','hideDetails');
     $('detailPanel').hidden = !showDetails;
-    $('editorWorkspace').classList.toggle('details-collapsed',detailsCollapsed || imageOnly);
+    $('closeDetails').hidden = !compact;
+    $('editorWorkspace').classList.toggle('details-collapsed',compact || detailsCollapsed || imageOnly);
     $('addNodeFullscreen').hidden = !diagramFullscreen || imageOnly;
+
+    const drawerOpen = compact && (navigationVisible || showDetails);
+    $('drawerBackdrop').hidden = !drawerOpen;
+    document.documentElement.classList.toggle('drawer-open',drawerOpen);
+    const selected = app.session.selection && app.store.nodeById(app.session.selection);
+    const peek = $('detailsPeek');
+    peek.hidden = !compact || !hasDiagram || imageOnly || showDetails || !selected || app.session.readingOpen;
+    if (!peek.hidden) {
+      $('detailsPeekLabel').textContent = selected.title || t('details');
+      peek.title = t('showDetails');
+    }
+  }
+
+  function compactLayout() {
+    return compactQuery.matches;
+  }
+
+  // Drawers close by themselves when the user moves to another place or lens.
+  function drawerPlace() {
+    const s = app.session, focus = s.focusEntity;
+    return [s.atHome,app.store.state.active,app.store.state.chapter,s.viewMode,s.readingOpen,s.charactersOpen,s.universeOpen,
+      s.managementOpen,JSON.stringify(s.presentation),focus ? focus.kind + ':' + focus.id : '',s.diagramFullscreen].join('|');
+  }
+
+  function openDrawer(key) {
+    app.session.navigationDrawer = key === 'navigationDrawer';
+    app.session.detailsDrawer = key === 'detailsDrawer';
+    closeMenus();
+    renderWorkspaceControls();
+    $(key === 'navigationDrawer' ? 'closeNavigation' : 'closeDetails').focus({preventScroll:true});
+  }
+
+  function drawerOpen() {
+    return compactLayout() && (app.session.navigationDrawer || app.session.detailsDrawer);
+  }
+
+  function closeDrawers() {
+    if (!drawerOpen()) return false;
+    const opener = app.session.navigationDrawer ? 'openNavigation' : 'detailsPeek';
+    app.session.navigationDrawer = app.session.detailsDrawer = false;
+    renderWorkspaceControls();
+    if (document.activeElement === document.body || document.activeElement?.closest('#navigationPanel,#detailPanel')) {
+      const target = $(opener);
+      if (!target.hidden) target.focus({preventScroll:true});
+      else document.activeElement?.blur?.();
+    }
+    return true;
   }
 
   function renderPanelToggle(id,expanded,show,hide) {
@@ -345,6 +407,12 @@ Enredo.workspace = ((app) => {
   }
 
   function togglePanel(preference) {
+    if (compactLayout()) {
+      const key = preference === 'detailsCollapsed' ? 'detailsDrawer' : 'navigationDrawer';
+      if (app.session[key]) closeDrawers();
+      else openDrawer(key);
+      return;
+    }
     app.session[preference] = !app.session[preference];
     renderWorkspaceControls();
   }
@@ -500,6 +568,7 @@ Enredo.workspace = ((app) => {
   function handleEditorShortcut(event) {
     if ($('dialog').open || $('imageViewer').open || $('coverCropDialog').open || $('mediaGallery').open) return;
     if (event.key === 'Escape') {
+      if (!document.querySelector('[data-menu][aria-expanded="true"]') && closeDrawers()) return;
       closeMenus();
       if (app.session.charactersOpen) app.characters.goBack();
       else if (app.session.universeOpen) closeUniverse();
@@ -538,6 +607,11 @@ Enredo.workspace = ((app) => {
       toggleFullscreen:() => setDiagramFullscreen(!app.session.diagramFullscreen),
       toggleNavigation:() => togglePanel(app.session.diagramFullscreen ? 'fullscreenNavigationCollapsed' : 'navigationCollapsed'),
       toggleDetails:() => togglePanel('detailsCollapsed'),
+      openNavigation:() => openDrawer('navigationDrawer'),
+      closeNavigation:closeDrawers,
+      closeDetails:closeDrawers,
+      detailsPeek:() => openDrawer('detailsDrawer'),
+      drawerBackdrop:closeDrawers,
       toggleMapDiagram:() => {
         app.preferences.toggleMapDiagram();
         app.diagram.stopConnect();
@@ -576,15 +650,21 @@ Enredo.workspace = ((app) => {
       button.setAttribute('aria-expanded',opening);
     });
     document.addEventListener('keydown',handleEditorShortcut);
+    compactQuery.addEventListener('change',() => {
+      if (app.store.project()) render();
+      else renderWorkspaceControls();
+    });
   }
 
   return {
     bindEvents,
     chapterButton,
+    closeDrawers,
     closeMenus,
     closeProjectManagement,
     backToDiagram,
     countText,
+    drawerOpen,
     enterProject,
     focusDiagramTab,
     inspect,

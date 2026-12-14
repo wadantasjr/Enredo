@@ -20,11 +20,12 @@
 <link rel="stylesheet" href="web/css/chapter-groups.css">
 <link rel="stylesheet" href="web/css/project-pdf.css">
 <link rel="stylesheet" href="web/css/diagram-workspace.css">
+<link rel="stylesheet" href="web/css/compact.css">
 </head>
 <body>
 <div class="app" id="app">
   <aside class="sidebar" id="navigationPanel" aria-label="Project and chapters" data-i18n-label="projectNavigation">
-    <div class="brand"><span class="brand-mark" data-icon="branch"></span><strong>Enredo</strong></div>
+    <div class="brand"><span class="brand-mark" data-icon="branch"></span><strong>Enredo</strong><button type="button" class="icon-btn small drawer-close" id="closeNavigation" title="Close panel" aria-label="Close panel" data-i18n-label="closePanel" data-i18n-title="closePanel" data-icon="close" hidden></button></div>
     <div class="side-body">
       <nav class="side-home" aria-label="My space" data-i18n-label="home"><button type="button" class="chapter-link" id="goHome"><span data-icon="home"></span> <span data-i18n="home">My space</span></button></nav>
       <div id="projectNavigation" hidden>
@@ -54,6 +55,7 @@
   </aside>
   <main class="main">
     <header class="topbar">
+      <button type="button" class="icon-btn drawer-launch" id="openNavigation" title="Open navigation" aria-label="Open navigation" aria-controls="navigationPanel" aria-expanded="false" data-i18n-label="openNavigation" data-i18n-title="openNavigation" data-icon="menu" hidden></button>
       <nav class="crumb" id="projectCrumb" aria-label="Breadcrumbs" data-i18n-label="breadcrumbs" hidden>
         <button type="button" class="crumb-home" id="breadcrumbHome" data-i18n="home">My space</button>
         <span class="crumb-separator" data-icon="right" aria-hidden="true"></span>
@@ -205,6 +207,7 @@
             <div class="canvas-note" id="connectNote" hidden></div>
             <div class="canvas-note place-note" id="placeNote" role="status" hidden></div>
             <div class="lens-bar" id="lensBar" role="status" hidden></div>
+            <button type="button" class="btn details-peek" id="detailsPeek" aria-controls="detailPanel" aria-expanded="false" hidden><span data-icon="sidePanel"></span><span class="clip" id="detailsPeekLabel"></span></button>
             <svg class="link-preview" id="linkPreview" aria-hidden="true" hidden><path id="linkPreviewPath"/></svg>
             <div class="menu diagram-context-menu" id="diagramContextMenu" role="menu" aria-label="Story beat actions" data-i18n-label="beatActions" hidden></div>
             <div class="graph-controls">
@@ -239,13 +242,14 @@
           </section>
         </div>
         <aside class="inspector" id="detailPanel" aria-label="Details" data-i18n-label="details">
-          <div class="inspector-header"><strong id="inspectorTitle"></strong><button class="icon-btn small" id="clearSelection" title="Clear selection" aria-label="Clear selection" data-i18n-label="clearSelection" data-i18n-title="clearSelection" data-icon="close"></button></div>
+          <div class="inspector-header"><strong id="inspectorTitle"></strong><button class="icon-btn small" id="clearSelection" title="Clear selection" aria-label="Clear selection" data-i18n-label="clearSelection" data-i18n-title="clearSelection" data-icon="close"></button><button type="button" class="icon-btn small drawer-close" id="closeDetails" title="Close panel" aria-label="Close panel" data-i18n-label="closePanel" data-i18n-title="closePanel" data-icon="close" hidden></button></div>
           <div class="inspector-body" id="inspector"></div>
         </aside>
       </section>
       <footer class="footer-note" id="editorFooter"><span><span data-icon="hand"></span> <span id="graphHint" data-i18n="graphHint">Double-click the background to add a beat. Drag a card's right dot to connect it. Drag the background to pan and use Ctrl + scroll to zoom.</span></span><span><span data-icon="device"></span> <span id="storageLocation" data-i18n="storedHere">Stored in this browser</span></span></footer>
     </div>
   </main>
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
 </div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 <input type="file" id="nodeImageFile" accept="image/*" hidden>

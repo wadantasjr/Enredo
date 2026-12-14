@@ -18,7 +18,9 @@ Enredo.platform = ((app) => {
     else if ($('imageViewer').open) $('imageViewer').close();
     else if ($('mediaGallery').open) app.mediaGallery.close();
     else if ($('dialog').open) app.dialogs.closeDialog();
+    else if ($('quickSearch').open) app.quickSearch.close();
     else if (document.querySelector('[data-menu][aria-expanded="true"]')) app.workspace.closeMenus();
+    else if (app.workspace.drawerOpen()) app.workspace.closeDrawers();
     else if (app.session.connectMode) app.diagramInput.toggleConnect();
     else if (app.session.diagramFullscreen) app.workspace.setDiagramFullscreen(false);
     else if (!app.session.atHome && app.session.charactersOpen) app.characters.goBack();

@@ -224,6 +224,7 @@ Enredo.castPanel = ((app) => {
     app.diagram.stopConnect();
     app.diagramEditing.dismiss();
     placingItem = {kind:payload.kind,id:payload.id};
+    app.workspace.closeDrawers();
     renderPlaceNote();
   }
 
