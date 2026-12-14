@@ -561,7 +561,16 @@ Enredo.diagramEditing = ((app) => {
     document.addEventListener('pointerdown',event => {
       if (!menu.hidden && !menu.contains(event.target)) hideMenu();
     },true);
-    graph().addEventListener('wheel',hideMenu,{passive:true});
+    // The wheel over the menu scrolls only the menu and never reaches the diagram.
+    menu.addEventListener('wheel',event => {
+      event.stopPropagation();
+      const down = event.deltaY > 0, up = event.deltaY < 0;
+      const canScroll = (down && menu.scrollTop + menu.clientHeight < menu.scrollHeight - 1) || (up && menu.scrollTop > 0);
+      if (!canScroll) event.preventDefault();
+    },{passive:false});
+    graph().addEventListener('wheel',event => {
+      if (!menu.contains(event.target)) hideMenu();
+    },{passive:true});
     graph().addEventListener('contextmenu',event => {
       if (app.session.connectMode || link || event.target.closest('.inline-editor')) return;
       const card = event.target.closest('[data-node]'), note = event.target.closest('[data-note]');
