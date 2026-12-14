@@ -14,6 +14,13 @@ Enredo.session = {
   structureStageSelection: null,
   mapNeedsFit: true,
   selection: null,
+  focusEntity: null,
+  pathFocus: null,
+  storyLanes: false,
+  readingOpen: false,
+  inspectorTab: 'essential',
+  sideTab: 'chapters',
+  stageStripCollapsed: false,
   connectMode: false,
   source: null,
   positionField(mode = this.viewMode) {
@@ -23,5 +30,5 @@ Enredo.session = {
   },
   isStoryOverview(mode = this.viewMode) { return this.positionField(mode) !== null; },
   isStructureView() { return this.viewMode === 'structure'; },
-  hasMapView() { return !this.isStructureView() && !this.charactersOpen && !this.universeOpen && !this.managementOpen && !this.presentation; }
+  hasMapView() { return !this.isStructureView() && !this.charactersOpen && !this.universeOpen && !this.managementOpen && !this.presentation && !this.readingOpen; }
 };

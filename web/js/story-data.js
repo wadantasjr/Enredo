@@ -91,8 +91,8 @@ Enredo.storyData = ((app) => {
           ...(app.imageStore.validNodeImage(image) ? {image,...(app.imageStore.validOriginalImageId(originalImageId) ? {originalImageId} : {})} : {}) };
       })
     };
-    const result = app.universeData.normalizeProject(
-      app.characterData.normalizeProject(app.projectManagementData.normalizeProject(normalized)));
+    const result = app.beatData.normalizeProject(app.universeData.normalizeProject(
+      app.characterData.normalizeProject(app.projectManagementData.normalizeProject(normalized))));
     for (const owner of app.imageStore.galleryOwners(result)) {
       for (const field of ['galleryImages','galleryDocuments']) {
         if (!Object.hasOwn(owner,field)) continue;

@@ -339,9 +339,30 @@ Enredo.sampleProject = ((app) => {
       id,title:local(titleEn,titlePt),notes:local(notesEn,notesPt),status,priority,start,end,beatId,sprintId
     }));
 
+    // Beats show their writing status and main location; one note sits beside the radio call.
+    const statusByChapter = {sinal:'done',farol:'draft',mare:'idea'};
+    const places = {
+      'harbor-room':{name:['Harbor watch room','Sala de vigia do porto'],description:['A small room above the docks with the harbor radio.',
+        'Uma sala pequena acima das docas, com o rádio do porto.'],beats:['radio','chamado','escolha']},
+      lighthouse:{name:['The lighthouse','O farol'],description:['The old tower that guides the boats past the reef.',
+        'A torre antiga que guia os barcos para longe do recife.'],beats:['encontro','porta','sirene','queda','registro','subida','transmissao']}
+    };
+    const worldEntries = Object.entries(places).map(([id,place]) => ({id,category:'location',name:local(...place.name),
+      description:local(...place.description),notes:'',tags:[],details:{},galleryImages:[],galleryDocuments:[],
+      references:place.beats.map(beat => ({kind:'node',id:beat,relation:'location'}))}));
+    for (const node of nodes) {
+      node.status = statusByChapter[node.chapter] ?? 'idea';
+      node.locationId = Object.keys(places).find(id => places[id].beats.includes(node.id)) ?? null;
+    }
+    const call = nodes.find(node => node.id === 'chamado');
+    const above = position => ({x:position.x,y:position.y - 112});
+    const canvasNotes = [{id:'note-static',chapter:'sinal',color:'yellow',nodeId:'chamado',
+      text:local('Keep the voice unclear until Bento says his name.','Manter a voz indefinida até Bento dizer o nome.'),
+      ...above(call),wholeStoryPosition:above(call.wholeStoryPosition ?? call),storyMapPosition:above(call.storyMapPosition ?? call)}];
+
     return {
-      id:app.dom.uid(),title:local('After the Signal','Depois do sinal'),narrativeModel,chapterGroups,chapters,nodes,edges,
-      characters,characterRoles,characterArcs,arcPaths,relationships,relationshipKinds,worldEntries:[],
+      id:app.dom.uid(),title:local('After the Signal','Depois do sinal'),narrativeModel,chapterGroups,chapters,nodes,edges,canvasNotes,
+      characters,characterRoles,characterArcs,arcPaths,relationships,relationshipKinds,worldEntries,
       portraits:Object.entries(portraits).map(([id,data]) => ({id,data})),tasks,sprints
     };
   }

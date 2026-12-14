@@ -104,7 +104,7 @@ Use os marcos para marcar mudanças de direção, variações de pressão e rela
 
 O catálogo fica em [`web/js/narrative-models.js`](../web/js/narrative-models.js). Os IDs de modelo são `free`, `three-acts`, `journey-12` e `beats-15`. Cada entrada tem um ID de etapa estável, um tipo (`act`, `sequence`, `stage` ou `milestone`), uma ordem e textos em inglês e português. `parentId` liga sequências e marcos de Três Atos a um ato. `suggestedPosition` dá a posição de referência dos quinze marcos. A interface usa o idioma atual para exibir o nome, a descrição, a finalidade e as perguntas. Os IDs são iguais nos dois idiomas.
 
-O JSON usa o envelope `format: "enredo"`. Exportações com imagens originais usam `version: 2` e incluem os arquivos no campo `images`. As demais usam `version: 1`, como no exemplo abaixo. O projeto recebe `narrativeModel`. A situação recebe `narrativeStage`, que aceita `null` ou um objeto com `modelId` e `stepId`. Cada situação tem uma associação opcional. Ela pertence à situação e acompanha sua duplicação.
+O JSON usa o envelope `format: "enredo"`. Exportações com imagens originais ou documentos de galeria usam `version: 2` e incluem os arquivos em `images` e/ou `documents`. Sem essas mídias, o backup usa `version: 1`, como no exemplo abaixo. O projeto recebe `narrativeModel`. A situação recebe `narrativeStage`, que aceita `null` ou um objeto com `modelId` e `stepId`. Cada situação tem uma associação opcional. Ela pertence à situação e acompanha sua duplicação.
 
 ```json
 {
@@ -146,4 +146,9 @@ O catálogo atual contém quatro modelos fixos. Os indicadores medem o uso das e
 
 ## Testes
 
-Execute `node --test tests/narrative-models.test.cjs` para testar o catálogo, a migração e o cálculo dos indicadores. No Windows, com Node.js 24 e Chrome ou Edge instalados, execute `node --test tests/narrative-models.browser.cjs` para testar os fluxos do editor local em um perfil de navegador separado.
+1. Abra [index.html](../index.html) offline e importe o exemplo JSON deste guia. Em **Narrativa → Estrutura**, confira se a situação aparece na etapa **Travessia do Primeiro Limiar**.
+2. Em **Detalhes do projeto**, troque de modelo e confira se o vínculo fica na lista de associações preservadas. Volte ao modelo anterior e confira se o vínculo aparece na etapa original.
+3. Atribua outra etapa no painel de detalhes e use **Desfazer** e **Refazer**. Recarregue o editor, exporte o projeto em JSON e reimporte para conferir o modelo e a associação.
+4. Em uma cópia do JSON, remova `narrativeModel` e `narrativeStage` para simular um backup anterior ao recurso. Importe a cópia e confira se ela abre em **Estrutura Livre** com a situação sem etapa.
+
+Para os demais fluxos, veja o [roteiro de verificação do editor](development.md#verificação-por-tipo-de-alteração).

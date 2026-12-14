@@ -204,7 +204,9 @@ Enredo.projectPdf = ((app) => {
       const stage = node.narrativeStage;
       const narrativeStage = stage && app.narrative.getNarrativeStage(stage.modelId,stage.stepId);
       const stageModel = stage && app.narrative.getNarrativeModel(stage.modelId);
-      addFields(block,[[t('nodeType'),t(node.kind)],[t('narrativeStage'),stage && [
+      const place = app.beatData.locationOf(project,node);
+      addFields(block,[[t('nodeType'),t(node.kind)],[t('beatStatus'),t('status-' + (node.status ?? 'idea'))],
+        [t('mainLocation'),place && (place.name.trim() || t('untitled'))],[t('narrativeStage'),stage && [
         stageModel ? app.structure.narrativeText(stageModel.name) : stage.modelId,
         narrativeStage ? app.structure.narrativeText(narrativeStage.name) : stage.stepId].join(' / ')],[t('notes'),node.notes]]);
       if (node.image || node.originalImageId) image(block,beatName(node),{id:node.originalImageId,preview:node.image});
@@ -362,7 +364,7 @@ Enredo.projectPdf = ((app) => {
             const label = referenceItem.kind === 'universe' ? worldName(target) :
               referenceItem.kind === 'character' ? target.name : referenceItem.kind === 'group' || referenceItem.kind === 'chapter'
                 ? target.title : [chapters.get(target.chapter)?.title,beatName(target)].filter(Boolean).join(' / ');
-            const link = reference(target.anchor,[referenceItem.relation,label].filter(Boolean).join(' / '));
+            const link = reference(target.anchor,[referenceItem.relation && app.beatData.relationLabel(referenceItem.relation),label].filter(Boolean).join(' / '));
             return [element('li','',link)];
           });
           const incoming = [...worldEntries.values()].filter(other => other.id !== entry.id && listOf(other.references).some(referenceItem =>
