@@ -22,6 +22,10 @@
 .chapter-group-new{display:flex;align-items:center;gap:6px;min-height:32px;padding:4px 6px;border:1px dashed var(--line);border-radius:7px;background:transparent;color:var(--accent-dark);font-size:.78rem;text-align:left}
 .chapter-group-new:hover{background:var(--accent-soft)}
 .chapter-group.is-drop-target,.chapter-row.is-drop-target{outline:2px solid var(--accent);outline-offset:1px;background:var(--accent-soft)}
+.nav-drop-line{position:fixed;z-index:60;height:3px;border-radius:2px;background:var(--accent);box-shadow:0 0 0 1px var(--surface);pointer-events:none}
+.nav-drop-line.vertical{width:3px}
+.chapter-row.is-dragging,.chapter-group.is-dragging{opacity:.45}
+.nav-dragging,.nav-dragging *{cursor:grabbing!important;user-select:none}
 
 .cover-frame{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(135deg,var(--accent-soft),var(--surface-muted));color:var(--accent);border:1px solid var(--line);border-radius:9px}
 .cover-frame.has-cover .cover-fallback{display:none}
@@ -87,7 +91,8 @@
 
 @media(max-width:940px){.chapter-presentation{overflow:visible}}
 @media(max-width:600px){
-  .chapter-group{flex:none;max-width:260px;min-width:150px}
+  /* Each group is as wide as its chapters, so a row never covers the next group. */
+  .chapter-group{flex:none;width:max-content;min-width:150px}
   .chapter-group-heading{gap:0}
   .chapter-group-open{grid-template-columns:32px minmax(0,1fr);min-height:38px;gap:5px}
   .chapter-group-count{grid-column:2;grid-row:2;margin-top:-7px}
