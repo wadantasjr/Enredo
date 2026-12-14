@@ -20,7 +20,9 @@ Use Enredo [in your browser](#getting-started) or install the [Android app](#and
 
 In the top bar, select **My space** to return to your project library or select the project name to open its overview.
 
-Inside a project, use **Narrative** to open the story summary, choose a structure, and write story beats in a chapter timeline. **Review** groups **Whole story** and **Map**. **References** contains **Characters** and **Universe**, and **Production** contains **Project Management**. The project navigation still lists groups and chapters.
+Inside a project, the diagram is the main workspace. Use **Diagram** to switch its scale between **Chapter**, **Whole story**, and **Map**. **Full views** opens **Story summary**, **Structure**, **Characters**, **Universe**, and **Tasks** (Project Management); use **Back to diagram** to return to the same view, zoom, and selection.
+
+The side panel has three tabs. **Chapters** lists groups and chapters. **Cast** lists characters and **World** lists universe entries: drag one onto a card to add it to that story beat, or select it to see a short profile in the details panel with the beats where it appears and **Open full profile** or **Open in Universe**. The details panel splits a selected beat into **Main**, **Cast**, **Paths** (outgoing and incoming), and **Tasks**. Below the diagram, the **Structure** strip lists the stages of the narrative model with how many beats use each one. Click a stage to visit its beats, or drag it onto a card to set that beat's stage.
 
 ### Explore the sample project
 
@@ -37,6 +39,15 @@ Inside a project, use **Narrative** to open the story summary, choose a structur
 - Open **Display settings** to set text size and diagram thumbnails. Choose **1x** (default), **2x**, **3x**, or **Hide thumbnails**. The details panel still shows the image.
 - In the same dialog, set the arrow color and line thickness separately for **Timeline**, **Whole story**, and **Map**. **Use theme color** restores the automatic color, and **Default** restores the original thickness. These preferences are saved on the device. In full screen, find **Display settings** beside the exit button.
 - Label connections to show which choice leads to each path.
+- Build the story directly in the diagram. Double-click the background to add a beat where you clicked and type its name. Drag the dot on the right of a card to another card to connect them, or release it on empty space to create the next beat already connected. Click a connection label to rename it in place.
+- With a beat selected, press **Tab** to add the next beat, **Shift+Enter** to add an alternative path from the same origin, and **Enter** or **F2** to rename it. While naming a new beat, **Tab** saves it and starts the next one. Right-click a card to change its type, add paths, duplicate, or delete it.
+- Give each beat a status, **Idea**, **Draft**, or **Ready**, in the details panel or the card menu. The dot in the corner of the card shows it. In the **Cast** tab of the details panel, choose the beat's **Main location** from the Universe entries, or drag an entry from **World** onto a card that has no location yet.
+- Cards show the main location, open tasks, and the characters at a glance. Choose how much they show in **Display settings → Card details**: Minimal, Standard, or Full.
+- Right-click the background to add a beat or a sticky note there. Notes stay on the diagram for loose ideas: double-click one to edit it (Ctrl+Enter saves, and saving it empty deletes it), drag it anywhere, and use its menu to change its color or link it to the selected beat. The sample **After the Signal** now includes two places and a note.
+- Select a character in **Cast** or an entry in **World** to highlight the beats where it appears; the other cards fade. To follow the plot, right-click a beat and choose **Highlight routes**, or use the button in the **Paths** tab: the diagram shows the beats that lead to it and the endings it can reach. Press **Esc** or the **×** in the highlight bar to clear it.
+- **Reading** (in Full views) shows the story as text, one beat after another in reading order, with each beat's choices as links. When a highlight is on, Reading shows only those beats. Click a beat's title to return to it in the diagram.
+- In **Whole story**, turn on **Lanes** to see one row per character. Each beat sits in the row of its first character, and the other characters in the scene appear as avatars in their own rows. Lanes follow the reading order, so cards cannot be dragged there.
+- Press **Ctrl+K** (or **Search** at the top) to find a beat, character, place, or chapter. Choosing a beat opens it centered in the diagram; choosing a character or place turns on its highlight.
 - Drag story beat cards in **Timeline**, **Whole story**, or **Map**. Each view saves its own positions. When opening an older project or backup with a background image, **Map** keeps the image and its existing layout. **Whole story** starts with a diagram based on the Timeline card positions. Older projects without a background keep their layout in **Whole story**.
 - Use the left and right panel icons in the diagram toolbar to show or hide project navigation and the details panel independently. Both controls are also available in full screen.
 - Drag the right edge of project navigation to adjust its width whenever it appears on the left, including in full screen. You can also focus the divider and use the left and right arrow keys. The minimum width is 232 pixels, and the browser remembers your setting.
@@ -117,7 +128,9 @@ Use o Enredo [no navegador](#como-começar) ou instale o [aplicativo Android](#a
 
 Na barra superior, selecione **Meu espaço** para voltar à lista de projetos ou selecione o nome do projeto para abrir sua página de apresentação.
 
-Dentro de um projeto, use **Narrativa** para abrir o resumo da história, escolher uma estrutura e escrever situações na timeline do capítulo. **Revisão** reúne **História inteira** e **Mapa**. **Referências** reúne **Personagens** e **Universo**; **Produção** reúne a **Gestão de projeto**. A navegação do projeto continua listando grupos e capítulos.
+Dentro de um projeto, o diagrama é o espaço de trabalho principal. Use **Diagrama** para alternar a escala entre **Capítulo**, **História inteira** e **Mapa**. **Telas completas** abre **Resumo da história**, **Estrutura**, **Personagens**, **Universo** e **Tarefas** (Gestão de projeto); use **Voltar ao diagrama** para retornar à mesma visão, zoom e seleção.
+
+O painel lateral tem três abas. **Capítulos** lista grupos e capítulos. **Elenco** lista os personagens e **Mundo** lista os registros do Universo: arraste um deles até um cartão para incluí-lo na situação ou selecione-o para ver uma ficha resumida no painel de detalhes, com as situações em que aparece e os botões **Abrir ficha completa** ou **Abrir no Universo**. O painel de detalhes divide a situação selecionada em **Geral**, **Elenco**, **Caminhos** (de saída e de chegada) e **Tarefas**. Abaixo do diagrama, a faixa **Estrutura** lista as etapas do modelo narrativo e quantas situações usam cada uma. Clique em uma etapa para visitar suas situações ou arraste-a até um cartão para definir a etapa daquela situação.
 
 ### Explore o projeto de exemplo
 
@@ -134,6 +147,15 @@ Dentro de um projeto, use **Narrativa** para abrir o resumo da história, escolh
 - Abra **Configurações de aparência** para ajustar o tamanho da fonte e das miniaturas do diagrama. Escolha **1x** (padrão), **2x**, **3x** ou **Ocultar miniaturas**. A imagem continua disponível no painel de detalhes.
 - Na mesma janela, defina a cor e a espessura das setas separadamente para **Timeline**, **História inteira** e **Mapa**. **Usar a cor do tema** restaura a cor automática e **Padrão** restaura a espessura original. Essas preferências ficam salvas no dispositivo. Em tela cheia, o botão **Configurações de aparência** fica ao lado do botão de sair.
 - Nomear as conexões para indicar qual escolha leva a cada caminho.
+- Construa a história direto no diagrama. Clique duas vezes no fundo para criar uma situação no ponto clicado e digite o nome. Arraste o ponto à direita de um cartão até outro cartão para conectá-los ou solte em um espaço vazio para criar a próxima situação já conectada. Clique no rótulo de uma conexão para renomeá-lo ali mesmo.
+- Com uma situação selecionada, use **Tab** para criar a próxima, **Shift+Enter** para criar um caminho alternativo a partir da mesma origem e **Enter** ou **F2** para renomeá-la. Ao nomear uma nova situação, **Tab** salva e já começa a seguinte. Clique com o botão direito em um cartão para mudar o tipo, adicionar caminhos, duplicar ou excluir.
+- Dê a cada situação um estado, **Ideia**, **Rascunho** ou **Pronta**, no painel de detalhes ou no menu do cartão. O ponto no canto do cartão mostra o estado. Na aba **Elenco** do painel de detalhes, escolha o **Local principal** da situação entre os registros do Universo, ou arraste um registro da aba **Mundo** até um cartão que ainda não tem local.
+- Os cartões mostram o local principal, as tarefas abertas e os personagens de relance. Escolha quanto eles mostram em **Configurações de aparência → Detalhes nos cartões**: Mínimo, Padrão ou Completo.
+- Clique com o botão direito no fundo para criar ali uma situação ou uma nota adesiva. As notas ficam no diagrama para ideias soltas: clique duas vezes para editar (Ctrl+Enter salva e salvar vazia exclui a nota), arraste para qualquer lugar e use o menu dela para mudar a cor ou ligá-la à situação selecionada. O exemplo **Depois do sinal** agora traz dois locais e uma nota.
+- Selecione um personagem em **Elenco** ou um registro em **Mundo** para destacar as situações em que ele aparece; os outros cartões ficam esmaecidos. Para seguir a trama, clique com o botão direito em uma situação e escolha **Destacar caminhos**, ou use o botão na aba **Caminhos**: o diagrama mostra as situações que levam até ela e os desfechos que ela alcança. Pressione **Esc** ou o **×** da barra de destaque para limpar.
+- **Leitura** (em Telas completas) mostra a história como texto, uma situação depois da outra na ordem de leitura, com as escolhas de cada uma como links. Com um destaque ativo, a Leitura mostra só aquelas situações. Clique no título de uma situação para voltar a ela no diagrama.
+- Em **História inteira**, ative **Raias** para ver uma linha por personagem. Cada situação fica na linha do seu primeiro personagem, e os demais personagens da cena aparecem como avatares nas próprias linhas. As raias seguem a ordem de leitura, por isso os cartões não podem ser arrastados nelas.
+- Pressione **Ctrl+K** (ou **Buscar** no topo) para encontrar uma situação, personagem, lugar ou capítulo. Escolher uma situação a abre centralizada no diagrama; escolher um personagem ou lugar ativa o destaque dele.
 - Arraste os cartões das situações na **Timeline**, em **História inteira** ou no **Mapa**. Cada visualização salva suas próprias posições. Ao abrir um projeto ou backup antigo com imagem de fundo, o **Mapa** mantém a imagem e a disposição existente. A **História inteira** começa com um diagrama baseado nas posições dos cartões da Timeline. Projetos antigos sem imagem de fundo mantêm sua disposição em **História inteira**.
 - Use os ícones de painel esquerdo e direito na barra do diagrama para mostrar ou ocultar a navegação do projeto e o painel de detalhes de forma independente. Os dois controles também estão disponíveis em tela cheia.
 - Arraste a borda direita da navegação do projeto para ajustar a largura quando ela estiver à esquerda, inclusive em tela cheia. Você também pode focar o divisor e usar as setas para a esquerda e para a direita. A largura mínima é de 232 pixels, e o navegador lembra o ajuste.
@@ -201,8 +223,12 @@ O APK usa uma chave de desenvolvimento em `android/.signing/enredo-debug.jks`. G
 
 ## Organização do código / Code layout
 
+See the [development guide](docs/development.md) for the module map and verification steps. Repository instructions are in [AGENTS.md](AGENTS.md).
+
+Consulte o [guia de desenvolvimento](docs/development.md) para localizar os módulos e verificar as mudanças. As instruções do repositório estão em [AGENTS.md](AGENTS.md).
+
 - [`index.html`](index.html) contém a marcação e carrega os arquivos compartilhados pelo navegador e pelo Android.
-- [`web/js/`](web/js/) separa diagrama, situações, imagens, projetos, gestão de projeto, backup, estrutura narrativa e preferências. Cada módulo expõe pela interface `Enredo` as funções que outras áreas usam. [`main.js`](web/js/main.js) inicializa o editor.
+- [`web/js/`](web/js/) separa diagrama, situações, imagens, projetos, Universo, gestão de projeto, backup, estrutura narrativa e preferências. Cada módulo expõe pela interface `Enredo` as funções que outras áreas usam. [`main.js`](web/js/main.js) inicializa o editor.
 - [`web/css/`](web/css/) agrupa os estilos por área da interface.
 - [`android/app/src/main/java/app/enredo/editor/`](android/app/src/main/java/app/enredo/editor/) separa a atividade principal, a janela, o WebView, a ponte JavaScript e o seletor de documentos.
 

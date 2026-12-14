@@ -1166,10 +1166,12 @@ Enredo.characters = ((app) => {
   }
 
   return {
+    avatar,
     bindEvents,
     clearOrigin,
     goBack,
     openCharacter,
+    profileDialog,
     relationshipGraphMarkup,
     render,
     renderNodeParticipants
