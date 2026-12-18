@@ -26,7 +26,7 @@ Enredo.session = {
   connectMode: false,
   source: null,
   positionField(mode = this.viewMode) {
-    if (mode === 'whole-story') return 'wholeStoryPosition';
+    if (mode === 'whole-story' || mode === 'group') return 'wholeStoryPosition';
     if (mode === 'story-map') return 'storyMapPosition';
     return null;
   },

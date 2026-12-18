@@ -3,7 +3,7 @@ Enredo.mapGrouping = ((app) => {
 
   const { $, icon, bindActions } = app.dom;
   const { t, tx } = app.preferences;
-  const temporary = { 'whole-story':new Map(), 'story-map':new Map() };
+  const temporary = { 'whole-story':new Map(), group:new Map(), 'story-map':new Map() };
 
   const collapsedField = mode => mode === 'story-map' ? 'storyMapCollapsed' : 'wholeStoryCollapsed';
 

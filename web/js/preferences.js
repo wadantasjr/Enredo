@@ -277,7 +277,7 @@ Enredo.preferences = ((app) => {
     applyFontSize,
     applyTheme,
     bindEvents,
-    diagramWires: view => wireStyles[view],
+    diagramWires: view => wireStyles[view] ?? wireStyles['whole-story'],
     flash,
     get cardDetail() { return cardDetail; },
     get fontSize() { return fontSize; },

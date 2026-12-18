@@ -154,7 +154,7 @@ Enredo.workspace = ((app) => {
   }
 
   function focusDiagramTab(options) {
-    const tabs = {timeline:'currentTab','whole-story':'overviewTab','story-map':'storyMapTab',structure:'structureTab'};
+    const tabs = {group:'groupTab',timeline:'currentTab','whole-story':'overviewTab','story-map':'storyMapTab',structure:'structureTab'};
     $(tabs[app.session.viewMode]).focus(options);
   }
 
@@ -218,13 +218,14 @@ Enredo.workspace = ((app) => {
       '<button id="renameProject">' + icon('edit') + ' ' + tx('projectDetails') + '</button>' +
       '<button data-project-overview="' + esc(p.id) + '">' + icon('book') + ' ' + tx('projectOverview') + '</button>' +
       '<button data-delete-project="' + esc(p.id) + '">' + icon('trash') + ' ' + tx('deleteProject') + '</button>';
+    const scopedGroup = showMap && mode === 'group' ? p.chapterGroups?.find(group => group.id === c.groupId) ?? null : null;
     $('chapterLabel').textContent = presentation ? t(presentation.type === 'project' ? 'projectOverview' :
       presentation.type === 'ungrouped' ? 'ungrouped' : 'group') :
       management ? t('project') : universe ? t('universe') : characters ? t('characters') : structure ? t('structure') : reading ? t('reading') :
-      showStoryMap ? t('storyMap') : mode === 'whole-story' ? t('wholeStory') :
+      showStoryMap ? t('storyMap') : mode === 'group' ? t('group') : mode === 'whole-story' ? t('wholeStory') :
       c ? t('chapterNumber',{number:number(chapterIndex)}) : t('project');
     const shownGroup = presentation?.type === 'group' ? p.chapterGroups?.find(group => group.id === presentation.id) : null;
-    $('chapterTitle').textContent = universe ? t('universe') : presentation?.type === 'ungrouped' ? t('ungrouped') : shownGroup?.title ?? (timeline && c ? c.title : p.title);
+    $('chapterTitle').textContent = universe ? t('universe') : presentation?.type === 'ungrouped' ? t('ungrouped') : shownGroup?.title ?? (showMap && mode === 'group' ? scopedGroup?.title ?? t('ungrouped') : null) ?? (timeline && c ? c.title : p.title);
     $('renameChapter').hidden = !timeline || !c;
     $('chapterGallery').hidden = !timeline || !c;
     $('chapterGallery').innerHTML = timeline && c ? app.mediaGallery.launcher('chapter',c) : '';
@@ -267,10 +268,11 @@ Enredo.workspace = ((app) => {
     $('editorWorkspace').classList.toggle('no-map',!c);
     $('editorWorkspace').setAttribute('aria-label',t(presentation ? (presentation.type === 'project' ? 'projectOverview' : 'group') :
       management ? 'projectManagement' : universe ? 'universe' : characters ? 'characters' : structure ? 'structure' : reading ? 'reading' :
-      showStoryMap ? 'storyMap' : mode === 'whole-story' ? 'wholeStory' : 'timeline'));
+      showStoryMap ? 'storyMap' : mode === 'group' ? 'group' : mode === 'whole-story' ? 'wholeStory' : 'timeline'));
+    $('groupTab').disabled = !c;
     $('overviewTab').disabled = !c;
     $('storyMapTab').disabled = !c;
-    for (const [id,active] of [['storySummaryTab',presentation?.type === 'project'],['readingTab',reading],['currentTab',timeline],['overviewTab',showMap && mode === 'whole-story'],['storyMapTab',showStoryMap],
+    for (const [id,active] of [['storySummaryTab',presentation?.type === 'project'],['readingTab',reading],['currentTab',timeline],['groupTab',showMap && mode === 'group'],['overviewTab',showMap && mode === 'whole-story'],['storyMapTab',showStoryMap],
       ['structureTab',structure],['charactersTab',characters],['universeTab',universe],['projectManagementTab',management]]) {
       $(id).classList.toggle('active',active);
       $(id).setAttribute('aria-pressed',active);
@@ -289,11 +291,12 @@ Enredo.workspace = ((app) => {
       const relations = Array.isArray(p.relationships) ? p.relationships.length : 0;
       stats = countText(people,'countCharacter') + ' · ' + countText(relations,'countRelationship');
     } else if (showMap) {
-      const group = timeline ? p.nodes.filter(n => n.chapter === c.id) : p.nodes;
+      const scopedChapters = mode === 'group' ? new Set(app.chapterGroups.groupChapters(p,c.groupId ?? null).map(item => item.id)) : null;
+      const group = timeline ? p.nodes.filter(n => n.chapter === c.id) : scopedChapters ? p.nodes.filter(n => scopedChapters.has(n.chapter)) : p.nodes;
       const ids = new Set(group.map(n => n.id));
-      const links = timeline ? p.edges.filter(e => ids.has(e.from) && ids.has(e.to)).length : p.edges.length;
+      const links = timeline || scopedChapters ? p.edges.filter(e => ids.has(e.from) && ids.has(e.to)).length : p.edges.length;
       const mapStats = countText(group.length,'countNode') + ' · ' + countText(links,'countConnection');
-      stats = timeline ? mapStats : chapters + ' · ' + mapStats;
+      stats = timeline ? mapStats : scopedChapters ? countText(scopedChapters.size,'countChapter') + ' · ' + mapStats : chapters + ' · ' + mapStats;
     }
     $('stats').textContent = stats;
     renderWorkspaceControls();
@@ -516,6 +519,19 @@ Enredo.workspace = ((app) => {
     render(next !== 'structure' && next !== previousMapMode);
   }
 
+  // The Group view follows the group of the current chapter; from a group page it starts on that group.
+  function openGroupDiagram() {
+    const view = app.session.presentation;
+    if (view?.type === 'group') {
+      const first = app.chapterGroups.groupChapters(app.store.project(),view.id)[0];
+      if (first) app.store.state.chapter = first.id;
+    } else if (view?.type === 'ungrouped') {
+      const first = app.chapterGroups.groupChapters(app.store.project(),null)[0];
+      if (first) app.store.state.chapter = first.id;
+    }
+    switchView('group');
+  }
+
   // Leave any full view and return to the diagram scale used last.
   function backToDiagram() {
     const target = app.session.isStructureView() ? app.session.lastMapMode : app.session.viewMode;
@@ -536,7 +552,10 @@ Enredo.workspace = ((app) => {
     app.session.managementOpen = false;
     const leftReading = app.session.readingOpen;
     app.session.readingOpen = false;
-    const changedChapter = app.session.viewMode === 'timeline' && n.chapter !== app.store.chapter()?.id;
+    const inView = app.session.viewMode === 'group' ?
+      (app.store.project().chapters.find(item => item.id === n.chapter)?.groupId ?? null) === (app.store.chapter()?.groupId ?? null) :
+      n.chapter === app.store.chapter()?.id;
+    const changedChapter = ['timeline','group'].includes(app.session.viewMode) && !inView;
     if (changedChapter) app.store.state.chapter = n.chapter;
     const expanded = app.mapGrouping.expandChapter(app.store.project(),n.chapter);
     app.session.selection = id;
@@ -619,6 +638,7 @@ Enredo.workspace = ((app) => {
       },
       currentTab:() => switchView('timeline'),
       storySummaryTab:openStorySummary,
+      groupTab:openGroupDiagram,
       overviewTab:() => switchView('whole-story'),
       storyMapTab:() => switchView('story-map'),
       structureTab:() => switchView('structure'),

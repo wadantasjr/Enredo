@@ -116,7 +116,10 @@ Enredo.diagram = ((app) => {
       return Math.max(section.width,box.right) + 138;
     }
 
+    // The Group view shows only the group of the current chapter (or its ungrouped chapters).
+    const grouped = mode === 'group', scopeId = grouped ? app.store.chapter()?.groupId ?? null : null;
     for (const group of project.chapterGroups ?? []) {
+      if (grouped && group.id !== scopeId) continue;
       const chapters = app.chapterGroups.groupChapters(project,group.id);
       const beats = chapters.reduce((count,chapter) => count + byChapter.get(chapter.id).length,0);
       const closed = collapsed.groups.has(group.id);
@@ -137,7 +140,7 @@ Enredo.diagram = ((app) => {
         offset += Math.max(chapterOffset,section.width + 112) + 32;
       }
     }
-    for (const chapter of app.chapterGroups.groupChapters(project,null)) offset += placeChapter(chapter,offset);
+    if (!grouped || scopeId === null) for (const chapter of app.chapterGroups.groupChapters(project,null)) offset += placeChapter(chapter,offset);
     return {nodes,sections,groupRules,representatives,backgroundSize,notes};
   }
 
