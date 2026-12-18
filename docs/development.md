@@ -8,12 +8,12 @@
 
 ## Estado do editor
 
-Base consultada em 14 de dezembro de 2026, na versão `1.11.0` (tag `v1.11.0`), que reúne a Enciclopédia do Universo, o redesenho centrado no diagrama e o suporte a toque e telas estreitas no Android. Use o histórico local para conferir mudanças posteriores.
+Base consultada em 18 de dezembro de 2026, na versão `1.12.0` (tag `v1.12.0`), que acrescenta a visão Grupo do diagrama às da versão `1.11.0`, a qual reúne a Enciclopédia do Universo, o redesenho centrado no diagrama e o suporte a toque e telas estreitas no Android. Use o histórico local para conferir mudanças posteriores.
 
 - O editor organiza projetos em grupos, capítulos, situações e caminhos. Inclui resumo formatado com links internos, capas e galerias, estrutura narrativa, personagens com fases e relacionamentos, e gestão de tarefas e sprints.
 - A navegação do projeto agrupa resumo, estrutura e Timeline em **Narrativa**. **Revisão** reúne História inteira e Mapa. **Referências** reúne Personagens e Universo. **Produção** abre a Gestão de projeto. Grupos e capítulos continuam disponíveis na navegação lateral.
 - Em **Referências → Universo**, cadastre locais, organizações, itens e fatos da história do universo, com notas, etiquetas, imagens e documentos. Cada registro pode apontar para personagens, grupos, capítulos, situações e outros registros do Universo. O exemplo **Depois do sinal** traz dois locais, usados como local principal das situações.
-- **Timeline** mostra as situações do capítulo. **História inteira** e **Mapa** têm posições e agrupamentos independentes. O Mapa pode exibir uma imagem de fundo com o diagrama sobreposto ou apenas a imagem.
+- **Grupo** mostra o diagrama do grupo do capítulo atual (`viewMode` `group`, em `overviewLayout`), com as posições e os recolhimentos da História inteira. **Timeline** mostra as situações do capítulo. **História inteira** e **Mapa** têm posições e agrupamentos independentes. O Mapa pode exibir uma imagem de fundo com o diagrama sobreposto ou apenas a imagem.
 - **Arquivos → Exportar projeto (.json)** gera um backup para reimportar no navegador ou no Android. A exportação em PDF gera um relatório A4 com índice e links internos, História inteira, Mapa quando há imagem de fundo, a Timeline de cada capítulo, o grafo de relacionamentos e, quando houver registros, a seção Universo com referências e informações dos anexos.
 - O navegador e o APK executam a mesma interface. O Android acrescenta seleção e gravação de documentos, impressão em PDF e integração com o botão Voltar por uma ponte JavaScript.
 
