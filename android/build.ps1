@@ -54,7 +54,7 @@ if (Test-Path -LiteralPath $javaRelease) {
     if ($javaLine -match '"(?:1\.)?(\d+)') {
         $javaMajor = [int]$Matches[1]
         if ($javaMajor -lt 11) { throw "O JDK em $JavaHome é o $javaMajor. O d8 do Build Tools $BuildToolsVersion exige JDK 11 ou 17. Informe -JavaHome." }
-        if ($javaMajor -gt 17) { Write-Warning "JDK $javaMajor em $JavaHome. O build é testado com JDK 11 ou 17; se o d8 falhar, informe -JavaHome." }
+        if ($javaMajor -gt 21) { Write-Warning "JDK $javaMajor em $JavaHome. O build é testado com JDK 11, 17 ou 21; se o d8 falhar, informe -JavaHome." }
     }
 }
 $tools = Join-Path $AndroidSdk "build-tools/$BuildToolsVersion"
@@ -89,6 +89,8 @@ try {
             ForEach-Object { $_.FullName })
         Invoke-BuildTool "$JavaHome/bin/javac.exe" (@('-encoding', 'UTF-8', '-source', '8', '-target', '8',
             '-bootclasspath', "$lambdaStubs;$platformJar", '-d', 'classes') + $sources)
+        # JDK 21 writes unnamed MethodParameters entries that the d8 in Build Tools 34 cannot read.
+        Invoke-BuildTool "$JavaHome/bin/java.exe" @((Join-Path $PSScriptRoot 'tools/StripMethodParameters.java'), 'classes')
         Invoke-BuildTool "$JavaHome/bin/jar.exe" @('cf', 'classes.jar', '-C', 'classes', '.')
         Invoke-BuildTool "$tools/d8.bat" @('--release', '--min-api', $minSdk, '--lib', $platformJar,
             '--output', 'dex', 'classes.jar')
@@ -100,7 +102,7 @@ try {
             $webFiles = @(Get-Item -LiteralPath (Join-Path $webRoot 'index.html')) +
                 @(Get-ChildItem -LiteralPath (Join-Path $webRoot 'web') -File -Recurse)
             foreach ($webFile in $webFiles) {
-                $assetPath = [IO.Path]::GetRelativePath($webRoot,$webFile.FullName).Replace('\','/')
+                $assetPath = $webFile.FullName.Substring($webRoot.Length).TrimStart('\', '/').Replace('\', '/')
                 [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
                     $unsigned, $webFile.FullName, "assets/$assetPath", 'Optimal') | Out-Null
             }

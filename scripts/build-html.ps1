@@ -1,10 +1,11 @@
 [CmdletBinding()]
 param(
-    [string]$OutputPath = (Join-Path $PSScriptRoot '../dist/Enredo.html')
+    [string]$OutputPath
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+if (!$OutputPath) { $OutputPath = Join-Path $root 'dist/Enredo.html' }
 $page = [IO.File]::ReadAllText((Join-Path $root 'index.html'))
 
 $page = [regex]::Replace($page, '<script src="(web/js/[a-z0-9-]+\.js)"></script>', {
