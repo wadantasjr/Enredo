@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$AndroidSdk = $env:ANDROID_SDK_ROOT,
     [string]$JavaHome = $env:JAVA_HOME,
@@ -11,9 +11,13 @@ $minSdk = '26'
 
 function Invoke-BuildTool {
     param([string]$Executable, [string[]]$Arguments)
-    & $Executable @Arguments
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $result = & $Executable @Arguments 2>&1 } finally { $ErrorActionPreference = $previousPreference }
+    $result | ForEach-Object { Write-Host $_ }
     if ($LASTEXITCODE -ne 0) {
-        throw "$(Split-Path -Leaf $Executable) terminou com código $LASTEXITCODE."
+        $details = ($result | ForEach-Object { "$_" }) -join [Environment]::NewLine
+        throw "$(Split-Path -Leaf $Executable) terminou com código $LASTEXITCODE.$([Environment]::NewLine)$details"
     }
 }
 
@@ -44,6 +48,15 @@ if (!$JavaHome) { throw 'Informe -JavaHome com o caminho para o JDK 11 ou 17.' }
 
 $AndroidSdk = (Resolve-Path -LiteralPath $AndroidSdk).Path
 $JavaHome = (Resolve-Path -LiteralPath $JavaHome).Path
+$javaRelease = Join-Path $JavaHome 'release'
+if (Test-Path -LiteralPath $javaRelease) {
+    $javaLine = Get-Content -LiteralPath $javaRelease | Where-Object { $_ -match '^JAVA_VERSION=' } | Select-Object -First 1
+    if ($javaLine -match '"(?:1\.)?(\d+)') {
+        $javaMajor = [int]$Matches[1]
+        if ($javaMajor -lt 11) { throw "O JDK em $JavaHome é o $javaMajor. O d8 do Build Tools $BuildToolsVersion exige JDK 11 ou 17. Informe -JavaHome." }
+        if ($javaMajor -gt 17) { Write-Warning "JDK $javaMajor em $JavaHome. O build é testado com JDK 11 ou 17; se o d8 falhar, informe -JavaHome." }
+    }
+}
 $tools = Join-Path $AndroidSdk "build-tools/$BuildToolsVersion"
 $platformJar = Join-Path $AndroidSdk "platforms/android-$platformVersion/android.jar"
 $lambdaStubs = Join-Path $tools 'core-lambda-stubs.jar'
